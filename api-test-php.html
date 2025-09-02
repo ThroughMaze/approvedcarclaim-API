@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mendelsons API Test - PHP Version</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-button { background: #007cba; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .test-button:hover { background: #005a87; }
+        .test-button:disabled { background: #ccc; cursor: not-allowed; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        .version-info { background: #e2e3e5; border: 1px solid #d6d8db; color: #383d41; padding: 10px; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Mendelsons API Integration Test - PHP Version</h1>
+    
+    <div class="version-info">
+        <strong>🔄 PHP Backend Testing</strong><br>
+        This page tests the Mendelsons API integration using the PHP backend instead of JavaScript.
+        All API calls are processed server-side for better security and reliability.
+    </div>
+    
+    <p>This page tests the Mendelsons API integration using PHP backend before deploying to the live domain.</p>
+    
+    <div class="test-section">
+        <h2>1. Authentication Test</h2>
+        <p>Test the authentication endpoint to get a token using PHP.</p>
+        <button class="test-button" onclick="testAuth()">Test Authentication</button>
+        <div id="authResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Client Creation Test</h2>
+        <p>Test creating a test client using PHP (this will create a real test record).</p>
+        <button class="test-button" onclick="testClientCreation()">Test Client Creation</button>
+        <div id="clientResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Signature Upload Test</h2>
+        <p>Test uploading a signature image using PHP (requires client ID from step 2).</p>
+        <button class="test-button" onclick="testSignatureUpload()">Test Signature Upload</button>
+        <div id="signatureResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Action Trigger Test</h2>
+        <p>Test triggering the post-client action using PHP (requires client ID from step 2).</p>
+        <button class="test-button" onclick="testActionTrigger()">Test Action Trigger</button>
+        <div id="actionResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. Complete Workflow Test</h2>
+        <p>Test the complete workflow from start to finish using PHP.</p>
+        <button class="test-button" onclick="testCompleteWorkflow()">Test Complete Workflow</button>
+        <div id="workflowResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>6. Test Data</h2>
+        <p>Current test data being used:</p>
+        <pre id="testData"></pre>
+        <button class="test-button" onclick="generateTestData()">Generate New Test Data</button>
+    </div>
+
+    <script>
+        let testClientId = null;
+        let testSignature = null;
+        
+        // Generate test data
+        function generateTestData() {
+            const testData = {
+                firstName: 'Test' + Math.floor(Math.random() * 1000),
+                lastName: 'User' + Math.floor(Math.random() * 1000),
+                email: `test${Math.floor(Math.random() * 1000)}@example.com`,
+                mobile: '07' + Math.floor(Math.random() * 90000000 + 10000000),
+                dateOfBirth: '1990-01-01',
+                address1: '123 Test Street',
+                town: 'Test Town',
+                county: 'Test County',
+                postcode: 'TE1 1ST',
+                title: 'Mr',
+                MarketingSourceId: 88
+            };
+            
+            // Generate a simple test signature (1x1 pixel PNG)
+            testSignature = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+            
+            document.getElementById('testData').textContent = JSON.stringify(testData, null, 2);
+            return testData;
+        }
+        
+        // Initialize test data
+        generateTestData();
+        
+        // Helper function to make AJAX requests
+        async function makeRequest(endpoint, data = null) {
+            const formData = new FormData();
+            if (data) {
+                formData.append('data', JSON.stringify(data));
+            }
+            
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                body: formData
+            });
+            
+            return await response.json();
+        }
+        
+        // Test 1: Authentication
+        async function testAuth() {
+            const resultDiv = document.getElementById('authResult');
+            resultDiv.innerHTML = '<div class="info">Testing authentication with PHP...</div>';
+            
+            try {
+                const result = await makeRequest('resources/php/test-endpoints.php?action=auth');
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Authentication successful!</strong><br>
+                            Token received: ${result.token ? result.token.substring(0, 20) + '...' : 'No token'}<br>
+                            <small>PHP Response: ${result.message}</small>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Authentication failed!</strong><br>
+                            Error: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Request failed!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Test 2: Client Creation
+        async function testClientCreation() {
+            const resultDiv = document.getElementById('clientResult');
+            resultDiv.innerHTML = '<div class="info">Creating test client with PHP...</div>';
+            
+            try {
+                const testData = generateTestData();
+                const result = await makeRequest('resources/php/test-endpoints.php?action=createClient', testData);
+                
+                if (result.success) {
+                    testClientId = result.clientId;
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Client created successfully!</strong><br>
+                            Client ID: ${testClientId}<br>
+                            <small>PHP Response: ${result.message}</small><br>
+                            Response: <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Client creation failed!</strong><br>
+                            Error: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Request failed!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Test 3: Signature Upload
+        async function testSignatureUpload() {
+            const resultDiv = document.getElementById('signatureResult');
+            
+            if (!testClientId) {
+                resultDiv.innerHTML = '<div class="error">Please create a client first (step 2)</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="info">Uploading test signature with PHP...</div>';
+            
+            try {
+                const data = {
+                    clientId: testClientId,
+                    clientContactId: testClientId,
+                    signatureData: testSignature
+                };
+                
+                const result = await makeRequest('resources/php/test-endpoints.php?action=uploadSignature', data);
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Signature uploaded successfully!</strong><br>
+                            <small>PHP Response: ${result.message}</small><br>
+                            Response: <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Signature upload failed!</strong><br>
+                            Error: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Request failed!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Test 4: Action Trigger
+        async function testActionTrigger() {
+            const resultDiv = document.getElementById('actionResult');
+            
+            if (!testClientId) {
+                resultDiv.innerHTML = '<div class="error">Please create a client first (step 2)</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="info">Triggering action with PHP...</div>';
+            
+            try {
+                const data = { clientId: testClientId };
+                const result = await makeRequest('resources/php/test-endpoints.php?action=triggerAction', data);
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Action triggered successfully!</strong><br>
+                            <small>PHP Response: ${result.message}</small><br>
+                            Response: <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Action trigger failed!</strong><br>
+                            Error: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Request failed!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Test 5: Complete Workflow
+        async function testCompleteWorkflow() {
+            const resultDiv = document.getElementById('workflowResult');
+            resultDiv.innerHTML = '<div class="info">Testing complete workflow with PHP...</div>';
+            
+            try {
+                const testData = generateTestData();
+                const data = {
+                    clientData: testData,
+                    signatureData: testSignature
+                };
+                
+                const result = await makeRequest('resources/php/test-endpoints.php?action=completeWorkflow', data);
+                
+                if (result.success) {
+                    testClientId = result.clientId;
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Complete workflow successful!</strong><br>
+                            Client ID: ${result.clientId}<br>
+                            Message: ${result.message}<br>
+                            <small>PHP Response: ${result.message}</small>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Complete workflow failed!</strong><br>
+                            Error: ${result.error}<br>
+                            Message: ${result.message}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Request failed!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

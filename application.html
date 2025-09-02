@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+    <title>Application - Approved Car Claims</title>
+    <link rel="stylesheet" href="resources/css/accepted-claims.css">
+    <link rel="stylesheet" href="resources/css/application-styles.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="favicon.ico">
+    <script src="resources/js/mendelsons-api.js"></script>
+ </head>
+<body>
+    <div class="application-container">
+        <div class="application-logo">
+            <img src="resources/images/apclogo.webp" alt="Approved Car Claims">
+        </div>
+        <div class="application-form-section">
+            <div class="application-form-wrapper">
+                <form class="application-form" id="applicationForm">
+                    <h2>Application Form</h2>
+                    <div class="form-group">
+                        <label class="form-label">Have you made a claim already?</label>
+                        <div class="form-radio-group">
+                            <label class="form-radio-label"><input type="radio" name="made_claim" value="yes" required> Yes</label>
+                            <label class="form-radio-label"><input type="radio" name="made_claim" value="no" required> No</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="title">Title</label>
+                        <select class="form-control" id="title" name="title" required>
+                            <option value="">Select</option>
+                            <option>Mr</option>
+                            <option>Mrs</option>
+                            <option>Miss</option>
+                            <option>Ms</option>
+                            <option>Dr</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="first_name">First name</label>
+                        <input class="form-control" type="text" id="first_name" name="first_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="surname">Surname</label>
+                        <input class="form-control" type="text" id="surname" name="surname" required>
+                    </div>
+                    
+                    <!-- Last Name Change Section -->
+                    <div class="form-group">
+                        <label class="form-label">Did your last name change in the past 6 years?</label>
+                        <div class="form-radio-group">
+                            <label class="form-radio-label"><input type="radio" name="last_name_changed" value="yes" required> Yes</label>
+                            <label class="form-radio-label"><input type="radio" name="last_name_changed" value="no" required> No</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="previousLastNameGroup" style="display: none;">
+                        <label class="form-label" for="previous_last_name">Previous Last Name</label>
+                        <input class="form-control" type="text" id="previous_last_name" name="previous_last_name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="mobile">Mobile</label>
+                        <div class="input-icon-flex">
+                            <span class="input-icon-box">
+                                <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg" style="color:#a00011">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="#a00011"></path>
+                                </svg>
+                            </span>
+                            <input class="form-control" type="tel" id="mobile" name="mobile" required pattern="[0-9]{10,15}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="dob">Date of birth</label>
+                        <input class="form-control" type="date" id="dob" name="dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <div class="input-icon-flex">
+                            <span class="input-icon-box">
+                                <svg stroke="currentColor" fill="currentColor" stroke-width="0" version="1.1" viewBox="0 0 17 17" height="24" width="24" xmlns="http://www.w3.org/2000/svg">
+                                    <g></g>
+                                    <path d="M0 2v13h17v-13h-17zM8.494 9.817l-6.896-6.817h13.82l-6.924 6.817zM5.755 8.516l-4.755 4.682v-9.383l4.755 4.701zM6.466 9.219l2.026 2.003 1.996-1.966 4.8 4.744h-13.677l4.855-4.781zM11.201 8.555l4.799-4.725v9.467l-4.799-4.742z" style="color:#a00011"></path>
+                                </svg>
+                            </span>
+                            <input class="form-control" type="email" id="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="postcode">Postcode</label>
+                        <div class="postcode-lookup-container">
+                            <input class="form-control" type="text" id="postcode" name="postcode" required placeholder="Enter postcode to lookup addresses">
+                            <button type="button" class="btn-lookup" onclick="lookupPostcode('current')">
+                                <i class="fas fa-search"></i> Lookup
+                            </button>
+                        </div>
+                        <div id="postcodeLoading" class="postcode-loading" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i> Looking up addresses...
+                        </div>
+                        <div id="postcodeError" class="postcode-error" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group" id="addressSelectionGroup" style="display: none;">
+                        <label class="form-label" for="addressSelect">Select Address</label>
+                        <select class="form-control" id="addressSelect" name="addressSelect">
+                            <option value="">Select an address from the list...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="address1">Address 1</label>
+                        <input class="form-control" type="text" id="address1" name="address1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="address2">Address 2</label>
+                        <input class="form-control" type="text" id="address2" name="address2">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="town">Town</label>
+                        <input class="form-control" type="text" id="town" name="town" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="county">County</label>
+                        <input class="form-control" type="text" id="county" name="county" required>
+                    </div>
+                    
+                    <div class="form-group" id="addressSelectionGroup" style="display: none;">
+                        <label class="form-label" for="addressSelect">Select Address</label>
+                        <select class="form-control" id="addressSelect" name="addressSelect">
+                            <option value="">Select an address from the list...</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Previous Addresses Section -->
+                    <div class="form-group">
+                        <label class="form-label">Please advise us of any previous addresses from 2007 - 2020</label>
+                        <div class="form-radio-group">
+                            <label class="form-radio-label"><input type="radio" name="has_previous_addresses" value="yes" required> Yes</label>
+                            <label class="form-radio-label"><input type="radio" name="has_previous_addresses" value="no" required> No</label>
+                        </div>
+                    </div>
+                    
+                    <div id="previousAddressesContainer" style="display: none;">
+                        <div class="previous-address-section">
+                            <h4 class="previous-address-title">Previous Address 1</h4>
+                            <div class="form-group">
+                                <label class="form-label" for="prev_postcode_1">Postal Code</label>
+                                <div class="postcode-lookup-container">
+                                    <input class="form-control" type="text" id="prev_postcode_1" name="prev_postcode_1" placeholder="Enter postcode to lookup addresses">
+                                    <button type="button" class="btn-lookup" onclick="lookupPostcode('previous', 1)">
+                                        <i class="fas fa-search"></i> Lookup
+                                    </button>
+                                </div>
+                                <div id="prevPostcodeLoading_1" class="postcode-loading" style="display: none;">
+                                    <i class="fas fa-spinner fa-spin"></i> Looking up addresses...
+                                </div>
+                                <div id="prevPostcodeError_1" class="postcode-error" style="display: none;"></div>
+                            </div>
+                            
+                            <div class="form-group" id="prevAddressSelectionGroup_1" style="display: none;">
+                                <label class="form-label" for="prevAddressSelect_1">Select Address</label>
+                                <select class="form-control" id="prevAddressSelect_1" name="prevAddressSelect_1">
+                                    <option value="">Select an address from the list...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="prev_address1_1">Street</label>
+                                <input class="form-control" type="text" id="prev_address1_1" name="prev_address1_1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="prev_city_1">City</label>
+                                <input class="form-control" type="text" id="prev_city_1" name="prev_city_1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="prev_state_1">State/Province</label>
+                                <input class="form-control" type="text" id="prev_state_1" name="prev_state_1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="prev_country_1">Country</label>
+                                <input class="form-control" type="text" id="prev_country_1" name="prev_country_1" value="United Kingdom">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="button" class="btn-add-address" onclick="addPreviousAddress()">
+                                <i class="fas fa-plus"></i> Add Another Address
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="confirm_vehicle" style="display:none"></label>
+                        <div style="margin-bottom: 10px;">
+                            <input type="checkbox" id="confirm_vehicle" name="confirm_vehicle" required style="margin-right: 8px;">
+                            <label for="confirm_vehicle" style="font-weight: 400; color: #363636;">By clicking here, you confirm that you authorize Mendelsons Limited to carry out a soft credit check to obtain information in support of your claim(s), understanding that this check will not affect your credit score. You also consent to your signature being applied to a Letter of Complaint to your lender(s) and, where applicable, to a Financial Ombudsman Service application form. Additionally, you confirm your agreement to the Damages Based Agreement and the Terms of Business of Mendelsons Limited.</label>
+                        </div>
+                    </div>
+                    <button class="submit-btn" type="submit">Continue</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- DBA Preview Container -->
+    <div class="dba-preview-container" id="dbaPreviewContainer">
+        <!--<div class="dba-preview-header">
+            <h1><i class="fas fa-file-contract"></i> Damages Based Agreement (DBA) - Review & Sign</h1>
+        </div> -->
+        
+        <div class="dba-preview-logo">
+            <img src="resources/images/dba-logo.png" alt="Mendelsons Limited">
+        </div>
+        
+        <!-- Signature Section - Above the contract -->
+        <div class="signature-section">
+            <h3><i class="fas fa-signature"></i> Digital Signature</h3>
+            <p class="signature-instructions">Please sign below to confirm you have read and agree to the terms of this Damages Based Agreement.</p>
+            
+            <div class="signature-canvas-container">
+                <canvas id="signatureCanvas" width="500" height="200"></canvas>
+            </div>
+            
+            <div class="signature-controls">
+                <button class="signature-btn secondary" onclick="clearSignature()">
+                    <i class="fas fa-eraser"></i> Clear Signature
+                </button>
+                <button class="signature-btn" onclick="saveSignature()">
+                    <i class="fas fa-save"></i> Save Signature
+                </button>
+            </div>
+            
+            <div id="signatureStatus" style="margin-top: 15px; font-weight: 600;"></div>
+        </div>
+        
+        <div class="dba-preview-content">
+            <div class="scrollable-content-header">
+                <h3><i class="fas fa-scroll"></i> Damages Based Agreement (DBA) - Review & Sign</h3>
+            </div>
+            
+            <!-- Client Information Display -->
+            <div class="client-info-display">
+                <h3>Client Information</h3>
+                <div id="clientInfoDisplay"></div>
+            </div>
+            
+            <!-- DBA Content Preview -->
+            <div class="dba-preview-section">
+                <h2>Background</h2>
+                <p>This Agreement is a Damages Based Agreement (DBA) within the meaning of section 58AA of the Courts and Legal Services Act 1990 and the Damages Based Agreements Regulations 2013 (SI 2013/609).</p>
+                <p>It contains the terms and conditions upon which we agree to act for you on your Claim(s) on a contingency basis, so that we will be paid the agreed percentage if you win but will be paid nothing if the Claim is not successful.</p>
+                <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-left: 4px solid #f39c12; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                    <p><strong><i class="fas fa-exclamation-triangle"></i> Important:</strong> We are acting for you on a DBA because it is anticipated that your case will be treated as a 'small claim' by the Courts, in which your full legal costs will not be recoverable as an add-on to your compensation. If your case is not treated as a small claim or if your claim appears unexpectedly complex, we may offer you a conditional fee agreement (CFA) in place of this DBA, as this may be more advantageous to you.</p>
+                </div>
+            </div>
+
+            <div class="dba-preview-section">
+                <h2>1. Definitions</h2>
+                <p>In this Agreement, unless the context otherwise requires, the following words and expressions have the following meanings:</p>
+                
+                <table class="fee-table-preview">
+                    <tr>
+                        <td><strong>Claim:</strong> Your claim(s) for any undisclosed commission(s) and / or compensation amounts including interest awarded, in relation to any mis-sold motor finance and/or commission(s) by any creditor, broker or intermediary payable in respect of any credit finance agreement(s).</td>
+                        <td><strong>Success Fee:</strong> an amount equal to a maximum of 30% plus VAT of the sum awarded to you on a successful settlement or judgment in your Claim. This may also be referred to as a "Contingency Fee".<br><br>Our fees are broken down in the table under 'Our Fees' at Section 2.<br><br>For the avoidance of doubt, the 'sum awarded to you' includes any reduction to your indebtedness that results from your Claim as well any direct monetary compensation.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Defendant(s):</strong> Car Finance Lenders</td>
+                        <td><strong>We/Us:</strong> Mendelsons Limited</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Disbursements:</strong> Court fees and any other costs associated with issuing your Claim at Court (excluding our professional fees and any Counsel fees).</td>
+                        <td><strong>Win:</strong> either you accept an offer of settlement, or the Court decides in your favour in respect of one or more of your Claims.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Lose:</strong> no settlement is reached between you and your opponent and/or the Court decides against you in respect of your Claim.</td>
+                        <td><strong>You/Your:</strong> <span id="clientNameDisplay">[Client's Name]</span></td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>2. Our Fees</h2>
+                <p><strong>Our Fees are capped as below per claim:</strong></p>
+                
+                <table class="fee-table-preview">
+                    <thead>
+                        <tr>
+                            <th>Band</th>
+                            <th>Redress awarded for a claim</th>
+                            <th>The maximum percentage rate of charge</th>
+                            <th>The maximum total charge (£)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>£1 - £1,499.00</td>
+                            <td>30%</td>
+                            <td>£420.00</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>£1,500 - £9,999.00</td>
+                            <td>28%</td>
+                            <td>£2,500.00</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>£10,000.00- £24,999.00</td>
+                            <td>25%</td>
+                            <td>£5,000.00</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>£25,000.00 – £49,999.00</td>
+                            <td>20%</td>
+                            <td>£7,500.00</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>£50,000 or above</td>
+                            <td>15%</td>
+                            <td>£10,000.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>2.1</h3>
+                <p>If we are successful in obtaining an offer or payment of Compensation, then you pay us a Success Fee of a maximum 30%, plus VAT as applicable, of any Compensation for any Claim.</p>
+
+                <h3>2.2</h3>
+                <p>If you have an outstanding balance with your lender, they may use all, or part of, your compensation to pay this outstanding balance meaning that you may not receive any cash "in hand". In this event, our Success Fee will still be calculated against the full compensation amount.</p>
+
+                <h3>2.3 Example 1:</h3>
+                <p>If your Lender makes an offer of £1,000 compensation and you have no outstanding balance with the Lender, your Lender will pay us £1,000. Of this, £360.00 (30% + VAT) will be deducted to pay our success fee, and £640.00 will be paid to you.</p>
+
+                <h3>2.4 Example 2:</h3>
+                <p>If your Lender makes an offer of £2,000 compensation and you have no outstanding balance with the Lender, your Lender will pay us £2,000. Of this, £672.00 (28% + VAT) will be deducted to pay our success fee, and £1,328.00 will be paid to you.</p>
+
+                <h3>2.5</h3>
+                <p>Please carefully read our Terms of Engagement which describes key aspects of our relationship, including further information about our Fees.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>3. The Purpose of this Agreement</h2>
+                <h3>3.1</h3>
+                <p>This is an Agreement with us as your solicitors for the provision of advocacy and litigation services in respect of the Claim described at clause 2.2 You enter into this Agreement with us for the pursuit of your Claim against the Defendant as follow for damages or relief pursuant to the Consumer Credit Act 1974 under section 140 in relation to any compensation against the lender or broker for mis sold car finance.</p>
+
+                <h3>3.2</h3>
+                <p>We will pursue your Claim against the Defendant for damages or unfair relationship or relief pursuant to the Consumer Credit Act 1974 and refunds of unfair, unlawful or improper payments suffered as a result of your credit agreement or payments for insurance on any related product.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>4. What this Agreement does not cover</h2>
+                <h3>4.1</h3>
+                <p>This Agreement is limited to pursuit of your Claim identified in Clause 2 above and does not cover:</p>
+
+                <h3>4.1.1</h3>
+                <p>Any claim or counter claim that the Defendant may bring against you.</p>
+
+                <h3>4.1.2</h3>
+                <p>Any appeal that you may make against the final Court judgment or order, and any other appeal proceedings which we advise you against bringing or defending; and</p>
+
+                <h3>4.1.3</h3>
+                <p>Where we perform work not covered by this Agreement on your instructions then, unless we have entered into another agreement in respect of that work, you will pay us for the time spent on that work at the hourly rates stated in Clause 8 of this Agreement and Clause 7 of the attached Terms of Business (or else as subsequently varied in correspondence), together with any Disbursements.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>5. Our Duties Under this Agreement</h2>
+                <p>Subject to our professional duty to the Court, we will act in your best interests in pursuit of your Claim. We will discuss the litigation process with you, advise you on how to proceed and whether to accept any offer of settlement that the Defendant may make.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>6. Your Duties Under this Agreement</h2>
+                <h3>6.1</h3>
+                <p>So that we can perform our duties under this Agreement, you agree:</p>
+
+                <h3>6.1.1</h3>
+                <p>To co-operate with us when required to do so and promptly provide information and documents that we may ask for;</p>
+
+                <h3>6.1.2</h3>
+                <p>Not to mislead us (which includes providing us or the Court with any inaccurate or untruthful information);</p>
+
+                <h3>6.1.3</h3>
+                <p>Not to ask us to work for you in an unreasonable or improper way;</p>
+
+                <h3>6.1.4</h3>
+                <p>To notify us in writing within seven days of moving to a new house;</p>
+
+                <h3>6.1.5</h3>
+                <p>That you give us authority to settle your case at a level of 70% of our determination of the claim value;</p>
+
+                <h3>6.1.6</h3>
+                <p>Not to correspond with the Defendant in relation to your Claim; and</p>
+
+                <h3>6.1.7</h3>
+                <p>To notify us immediately if you receive any communication from the Defendant.</p>
+
+                <h3>6.2</h3>
+                <p>You must attend any hearings when required to do so, although this is rarely necessary.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>7. If You Win</h2>
+                <h3>7.1</h3>
+                <p>If you Win, then you must pay:</p>
+
+                <h3>7.1.1</h3>
+                <p>Disbursements, which you authorise us to pay on your behalf, out of your compensation; and</p>
+
+                <h3>7.1.2</h3>
+                <p>The Success Fee, being a maximum of 30% plus VAT of any amount that is awarded to you per claim including any set off against amounts that you may owe a third party/defendant or credit broker. Please refer to Section 2 'Our Fees.'</p>
+
+                <h3>7.2</h3>
+                <p>For the avoidance of doubt, you will not have to make any payment for barristers' fees under this Agreement. Any barristers' fees incurred in your case will be paid by us out of our Success Fee.</p>
+
+                <h3>7.3</h3>
+                <p>Schedule 1 states the amount of the Success Fee in different circumstances, and the reasons for setting it at the level agreed.</p>
+
+                <h3>7.4</h3>
+                <p>You agree that any compensation the Defendant pays to you will be paid to us. If the Defendant or their representative refuses to make payment to us and insists on paying you directly, you are obliged to inform us of the payment and the amount paid and you agree that you will pay us the Success Fee and Disbursements by cheque or bank transfer within seven days of our invoice being raised and sent to you. For the avoidance of doubt this includes any set off that the Defendant may have made against any credit agreement in lieu of payment.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>8. If You Lose</h2>
+                <h3>8.1</h3>
+                <p>If you lose your Claim, you do not have to pay us anything, (but may be required to pay the Defendant's charges) subject to certain set of circumstances such as termination of this Agreement under Clause 8.4 below.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>9. Early Termination of this Agreement</h2>
+                <h3>9.1</h3>
+                <p>In entering this Agreement, it is our intention to reach a successful conclusion of your Claim through settlement either before or after we issue your Claim at Court. However, there are circumstances in which either one of us may wish to end this Agreement before then.</p>
+
+                <h3>9.2</h3>
+                <p>Apart from in the circumstances stated in Clause 8.3, you may terminate this Agreement at any time. However, you are then liable to pay our charges and the disbursements and expenses incurred up to the date of termination (calculated as set out in Clause 8.4 of this Agreement) within seven days of delivery of our invoice to you.</p>
+
+                <h3>9.3</h3>
+                <p>You agree not to terminate this Agreement after any settlement has been agreed or after the date falling seven days before a Court hearing listed as a final determination of your case.</p>
+
+                <h3>9.4</h3>
+                <p>In the event you terminate this Agreement outside of the cooling off period you are liable to pay Us for the services provided on an hourly rate basis. Full details of the relevant rates can be found at <a href="https://www.gov.uk/guidance/solicitors-guideline-hourly-rates" target="_blank">https://www.gov.uk/guidance/solicitors-guideline-hourly-rates</a></p>
+
+                <h3>9.5</h3>
+                <p>We can end this agreement if:</p>
+
+                <h3>9.5.1</h3>
+                <p>You behave improperly or unreasonably (including by failing to accept a reasonable offer of settlement) or do not provide us with timely instructions; or</p>
+
+                <h3>9.5.2</h3>
+                <p>You are unlikely to win, you die or you become insolvent; or</p>
+
+                <h3>9.5.3</h3>
+                <p>We are unable to contact you due to a change of address or other method of communication, or</p>
+
+                <h3>9.5.4</h3>
+                <p>You provide us with misleading or inaccurate information that materially affects your claim.</p>
+
+                <h3>9.5.5</h3>
+                <p>Where you fail to attend Court (in person or as may otherwise be ordered) when required to do so</p>
+
+                <h3>9.6</h3>
+                <p>If you end this Agreement pursuant to Clause 8.2 or if we end this Agreement pursuant to Clause 8.5 or in the circumstance set out in Clause 9.5; it is agreed that this Agreement will cease to be a Damages Based Agreement, and you will then be liable to pay our charges and disbursements to the date of termination calculated within seven days of delivery of our invoice to you on an hourly rate basis. Full details of the relevant rates can be found at <a href="https://www.gov.uk/guidance/solicitors-guideline-hourly-rates" target="_blank">www.gov.uk/guidance/solicitors-guideline-hourly-rates</a>. If we end this Agreement under Clause 8.5.2, you are deemed to have lost your Claim, and you do not have to pay us anything, however you may still be liable for the Defendant's costs and disbursements subject to an ATE policy in place. This Clause is without prejudice to any right of either party under the general law of contract to terminate this Agreement, to the extent that any such right is consistent with the legislation relating to Damages Based Agreements.</p>
+
+                <h3>9.7</h3>
+                <p>If this Agreement ends in any of the circumstances referred to in this Clause 8, you will be free to deal with your Claim on your own behalf or to instruct someone else to do so. However, until we are paid any money that you owe us under this Agreement, we are entitled to a "lien" over any of your property that is in our possession. Therefore, until we are paid, we will be entitled to keep your case papers, and any other property or money of yours that we hold.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>10. If the Court makes a Costs Order for or against you.</h2>
+                <h3>10.1</h3>
+                <p>While your case is proceeding before the Court, a costs order may be made in your favour, or one may be made against you. Since your case is likely to be a small claim, subject to Part 27 of the Civil Procedure Rules, any costs order in your favour is likely to be very small, and it is unlikely that any costs order will be made against you, unless you have behaved unreasonably</p>
+
+                <h3>10.2</h3>
+                <p>If your case is not treated as a small claim by the Court then it may be in your interests for us to act under a different form of agreement, called a CFA (see Part C of 'Background' above). Where this is the position then, so long as we still consider that your Claim has reasonable prospects of success and you have complied with the terms of this Agreement, we will agree to revoke and replace this Agreement with a CFA, so long as you agree to the CFA applying to all the work we have done since you first instructed us.</p>
+
+                <h3>10.3</h3>
+                <p>If the Court awards costs against you, you agree to pay the amount ordered by the Court or the amount calculated in accordance with any Court direction.</p>
+
+                <h3>10.4</h3>
+                <p>If we are entitled to claim costs from you under the terms of this Agreement, those costs will be calculated in accordance with clause 8.4 above</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>11. Information Provided to You in Advance</h2>
+                <h3>11.1</h3>
+                <p>You acknowledge we have explained to you this Damages Based Agreement, our advice, as set out in this document and in the Engagement Letter and Terms of Business, about considering alternative means of financing the Claim (including legal expenses insurance) and your responsibility for payment of Disbursements if your Claim is successful.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>12. Governing Law and Jurisdiction</h2>
+                <h3>12.1</h3>
+                <p>This Agreement and any dispute or claim arising out of or in connection with it or its subject matter shall be governed by and construed in accordance with the laws of England and Wales.</p>
+
+                <h3>12.2</h3>
+                <p>The parties irrevocably agree that the Courts of England and Wales shall have exclusive jurisdiction to settle any dispute or claim that arises out of or in connection with this Agreement or its subject matter.</p>
+
+                <h3>12.3</h3>
+                <p>The intention of the parties is that this Agreement should comply with all legislation applicable to DBAs. If any part or provision of this Agreement is inconsistent with such legislation, or would if given effect render this Agreement or any part of it unenforceable, then the parties agree that that part or provision is without effect and shall be deemed to be severed from this Agreement, with the balance of the Agreement remaining in full force and effect.</p>
+
+                <h3>12.4</h3>
+                <p>Schedule 2 sets out your right to cancel this Agreement. This Agreement should be read in conjunction with the Terms of Business and in the event of any conflict, the Terms of Business will prevail.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>13. Request for Immediate Performance</h2>
+                <h3>13.1</h3>
+                <p>Notwithstanding any right I may have to cancel this Agreement, I ask you to start work on my claim at once. I understand that this means that if I later cancel, I will have to pay you a reasonable amount for any work done or disbursements or expenses incurred before I cancelled the agreement.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>Signatures</h2>
+                <table class="fee-table-preview">
+                    <tr>
+                        <td><strong>Signed by the client:</strong> <span id="clientNameDisplay4">[Client's Name]</span></td>
+                        <td><strong>Signed by the solicitor(s):</strong> Mendelsons Limited</td>
+                    </tr>
+                    <tr>
+                        <td>Signed: <div class="signature-display" id="signatureDisplay1"></div></td>
+                        <td>Signed: <div class="solicitor-signature"><img src="resources/images/steven-sig.png" alt="Steven Mendelson Signature" style="max-width: 200px; max-height: 60px;"></div></td>
+                    </tr>
+                    <tr>
+                        <td>Date: <span id="clientDateDisplay">[Today's Date]</span></td>
+                        <td>Date: <span id="agreementDateDisplay">[Today's Date]</span></td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>Schedule 1 – Success Fee</h2>
+                <p>The reasons for setting the Success Fee at the level specified are:</p>
+                <p>We have a substantial burden of costs and expenses prior to and after you enter into this DBA, and we also run significant risks including but not limited to the risks that:</p>
+                <ul>
+                    <li>The case may not prove to be commercially viable if there is insufficient claim value;</li>
+                    <li>The case may be issued but, for any reason, does not proceed;</li>
+                    <li>The case requires specialist consumer credit law expertise;</li>
+                    <li>A Court may take the view that FCA redress process is correct;</li>
+                    <li>Even if you win, we must fund your disbursements (which if successful will be deducted from your compensation) and your counsel's fees</li>
+                </ul>
+                <p>Please note that while risk forms part of the reasons for the Success Fee, it therefore is not the only reason, and that ultimately the Success Fee is simply the price we require to take your case on contingent payment terms rather than terms which are 'pay as you go'.</p>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>Schedule 2 - Cancellation Notice</h2>
+                <p>Where you enter this Agreement as a consumer (i.e., for purposes which are wholly or mainly outside your trade, business, craft or profession), you have the right to cancel this Agreement within 14 days of receiving this Notice (or of entering this Agreement if that date is later). The cancellation period then expires.</p>
+                <p>You do not have to give any reason for cancelling.</p>
+                <p>If you wish to cancel this Agreement, you must inform us of your decision by a clear statement (e.g., by a letter, fax or email). You may use the form below, but you do not have to. The address to send any cancellation notice to is:</p>
+                
+                <div class="highlight">
+                    <p><strong>Mendelsons Limited<br>
+                    52 Bury New Road<br>
+                    Prestwich<br>
+                    Manchester<br>
+                    M25 0JU</strong></p>
+                    <p><strong>Quoting Ref:</strong> <span id="referenceNumberDisplay">[Reference Number]</span></p>
+                </div>
+
+                <p>To meet the cancellation deadline, it is enough that you send us the statement referred to above before the cancellation period has expired.</p>
+                <p>Where you gave us written authority to start work on your claim before the cancellation period ends, we will have the right to charge you a reasonable amount for the work which has been performed, and disbursements and expenses incurred, prior to you communicating the decision to cancel. This aside, you will have no obligation to pay us if we cancel after the cancellation period ends.</p>
+
+                <div class="highlight">
+                    <p><strong>Complete, detach and return this form ONLY IF YOU WISH TO CANCEL THE DBA</strong></p>
+                    <p>To: Mendelsons Limited, 52 Bury New Road, Prestwich, Manchester, M25 0JU</p>
+                    <p>I <span id="clientNameDisplay5">[Client's Name]</span> hereby give notice that I wish to cancel my DBA.</p>
+                    <p>Signed: _______________________________</p>
+                    <p>Date: <span id="cancellationDateDisplay">[Today's Date]</span></p>
+                    <p>Ref: <span id="referenceNumberDisplay2">[Reference Number]</span></p>
+                </div>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>TERMS OF BUSINESS</h2>
+                
+                <table class="terms-table-preview">
+                    <tbody>
+                        <tr>
+                            <td width="50%"><strong>1. Our Responsibilities: </strong>
+                                <p><strong>We must: </strong></p>
+                                <p>1.1 Always act in Your best interests, subject to Our duty to the Court. </p>
+                                <p>1.2 Explain to You the risks and benefits of taking legal action. </p>
+                                <p>1.3 Give You Our best advice about whether to accept any offer of settlement. </p>
+                                <p>1.4 Keep You updated on all developments throughout Your claim and advise You of any important matters that could affect the outcome of your claim </p>
+                                <p>1.5 Progress Your claim as quickly and efficiently as We can. </p>
+                                
+                                <strong>2. Our Services:</strong>
+                                <p>2.1 Upon receiving Your instructions, you authorise Us to undertake a soft credit check to identify which Lender(s) You held car finance with. </p>
+                                <p>2.2 If we identify any other lenders, you may have a claim against as part of our investigations you authorise Us to pursue those claims on your behalf. </p>
+                                <p>2.3 Once we identify your car finance lender(s) and have substained your claim, we will submit a complaint to your lender(s). </p>
+                                <p>2.4 Where you Lender does not provide a satisfactory outcome to Your claim, we will assess whether to submit the Claim(s) to the Financial Ombudsman Service. </p>
+                                <p>2.5 You give Your consent for your signature to be applied to a letter of Authority and where applicable, the Financial Ombudsman complaint form. </p>
+                                
+                                <strong>3. Your Responsibilities</strong>:
+                                <p><strong>You must:</strong> </p>
+                                <p>3.1 Cooperate with Us and provide clear and timely instructions </p>
+                                <p>3.2 Go to any Court hearing when We ask You to. </p>
+                                <p>3.3 Notify Us of any change of contact details as soon as practicable. </p>
+                                <p>3.4 Reply to Our requests for information or documents in a timely </p>
+                                <p>3.5 Observe good faith in all Your dealings with Us, disclosing all </p>
+                                <p>3.6 Provide Us with all reasonable assistance to recover costs from Your You must not: </p>
+                                <p>3.7 Attempt to mislead Us, Your Lender, or the Court. </p>
+                                <p>3.8 Ask us to work in an improper or unreasonable way. </p>
+                                <p>3.9 If You fail to honour any of Your Responsibilities, we shall be entitled Clause 7 shall become effective.</p>
+                                
+                                <strong>4. Paying us:</strong>
+                                <p>4.1 If You Win and receive any Payment from any party in respect of Your Claim after the date of this Agreement, you agree to pay us 30% of the Sum You Ultimately Recover including any sum You receive in respect of interest, plus VAT and this is applied to each and every claim separately in the event multiple claims are made to either one or multiple defendants. This is called the Success Fee, subject to a minimum charge of £250 plus VAT. The reasons for setting the Success Fee at 30% plus vat are that the Courts may take the view that the FCA redress process is correct, the case may not prove to be commercially viable if there is insufficient claim value or low prospects of success, the case may be issued but for any reason it may not proceed, the case requires specialist consumer credit experience and even if you win, we must fund your disbursements and barristers' fees. </p>
+                                <p>4.2 You agree to pay any disbursements incurred by Us on Your behalf such as Court fees, ATE premium on successful claims and fees for expert reports and any other expenses incurred such as postage fees which we will deduct from any successful settlement. </p>
+                                <p>4.3 In certain circumstances, it may be possible to recover costs in respect of disbursements from another party in respect of Your Claim</p>
+                                <p>4.4 If You lose or otherwise fail to receive payment from any party in respect of Your Claim identified above, you do not pay us anything. </p>
+                                <p>4.5 For what happens if We end the Agreement before You receive any payment in respect of Your Claim, please refer to Clause 6 of these Terms of Business. </p>
+                            </td>
+                            <td width="50%"><strong>5. Payments</strong>
+                                <p>5.1 By signing this Agreement, you provide Us with irrevocable instructions to request that any and all third parties shall make payments directly to Us which would otherwise be due to You. Out of that money, you agree to let Us take the appropriate balance of the Success Fee. You take the rest subject to the deduction of disbursements incurred on your behalf. </p>
+                                <p>5.2 If You or We receive an interim payment in respect of damages, you agree that we may take an appropriate pro- rata payment in respect of the Success Fee together with a reasonable amount in respect of expenses already incurred or anticipated. </p>
+                                <p>5.3. What happens if You do not recover any Payment in respect of Your Claim? If You do not recover any payment in respect of Your claim, you do not have to pay us anything, unless you have not complied with your responsibilities under these Terms of Business</p>
+                                
+                                <strong>6. Termination and Cancellation</strong>
+                                <p>6.1 Under the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013 You have the right to cancel this contract within 14 days without giving any reason. </p>
+                                <p>6.2 In the event that You cancel this Agreement during the cancellation period, you agree to pay us any expenses we have incurred on Your behalf during that period plus VAT on those expenses. </p>
+                                <p>6.3 Subject to the following express rights of termination set out below, this Agreement is not capable of being terminated by either party after the 14- day cancellation period. </p>
+                                <p>6.4 Under this Agreement We have agreed to act on Your behalf without payment unless You receive a payment in respect of Your Claim. We are potentially therefore acting for You without payment for Our services and We can therefore end the Agreement if We believe that You are unlikely to recover any payment in respect of Your Claim. You do not have to pay Us anything apart from any expenses we have incurred on Your behalf plus VAT on those disbursements or expenses, payable by You to Us immediately upon cancellation of this contract. </p>
+                                <p>6.5 We can end this Agreement if you do not comply with Your Responsibilities as set out in Clause 2. In those circumstances, you do not have to pay Us anything apart from any expenses we have incurred on Your behalf plus VAT on those expenses, payable by You to Us immediately upon cancellation of this contract. </p>
+                                <p>6.6 In the event that you cancel this Agreement outside of the cooling off period or we have no option but to terminate this Agreement due to your providing misleading or inaccurate information or you have breached a term of this Agreement then You are liable for our fees on an hourly rate basis and the disbursements and expenses we have incurred on your behalf. Full details of the relevant hourly rates can be found at <a href="https://www.gov.uk/guidance/solicitors-guideline-hourly-rates">https://www.gov.uk/guidance/solicitors-guideline-hourly-rates</a>.</p>
+                                
+                                <strong>7. What happens if You die before You Win?</strong>
+                                <p>7.1 If You were to die before You Win Your Claim, the default position will be that the Terms of Business will (subject to what is said below) continue to exist and will not be terminated. We will, however, be able to elect to terminate the Terms of Business if we do so within a reasonable period of learning of your death. </p>
+                                <p>7.2 if the Personal Representative of your estate gives instructions to Us to pursue the Claim on behalf of Your estate, and if they accept legal services from Us for a period of 7 days or more, then unless they indicate otherwise, they will be deemed to have: (i) adopted this Agreement as if they had always been a party to it and as if they had always had joint and several liability under it; and (ii) adopted this Agreement as being their own Agreement for all incurred costs and costs yet to be incurred.. </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <table class="terms-table-preview">
+                    <tbody>
+                        <tr>
+                            <td width="50%">7.3 If the Personal Representative of Your estate is unable or unwilling to adopt this Agreement in accordance with the above, then We will be at liberty to end the Agreement on the grounds that of non-compliance with the obligations set out in Clause 6 and will attract the payment consequences set out therein.reserve the right to charge you for any additional checks we determine are necessary to prove the source of the funds. 10.3 Where we have to pay money to you, it will be paid by cheque or bank transfer. It will not be paid in cash or to a third party. </p>
+                                
+                                <strong>8. What happens after the Agreement ends?</strong>
+                                <p>8.1 We have the right to preserve our lien over any property of Yours (including Your full file of relevant documents) in our possession unless and until any money owed to us under this Agreement is paid in full. This means we can keep Your papers until You pay us in full. In appropriate circumstances, we may seek a charging order pursuant to section 73 of the Solicitors' Act 1974.</p>
+                                
+                                <strong>9. Other Information</strong>
+                                <p>9.1 The services to be provided by Us are legal services. The time for delivery of our service to a conclusion of Your matter cannot be determined at this time. It is expected that it will take in excess of 6 months. </p>
+                                <p>9.2 We are not authorised by the Financial Conduct Authority (FCA) However, we are included on the register maintained by the FCA so that we can carry on insurance mediation activity, which is broadly the advising on, selling and administration of insurance contracts (www.fca.org.uk/ register). This part of our business, including arrangements for complaints or redress if something goes wrong, is regulated by the SRA. </p>
+                                <p>9.3 We are not authorised to give investment advice. If such advice is required, it should be provided by a person authorised by the FCA. We are authorised to carry out only a limited range of activities relating to investments incidental to the provision of our legal services. Details of these can be provided on request. Complaints and redress mechanisms for any such activities performed by us are provided through the SRA and the Legal Ombudsman (LeO). </p>
+                                <p>9.4 Unless we are engaged expressly by you to give tax advice, we will assume you have your own tax adviser and our services will not include any tax advice in relation to any matter. </p>
+                                <p>9.5 If a barrister is instructed, their fees will be included within the Success Fee unless You choose to instruct them under a separate Damages Based Agreement or as otherwise agreed by us. </p>
+                                <p>9.6 Whilst the day-to-day handling of Your matter may be conducted by different fee earners the person having overall responsibility for the provision of our legal services to You is Steven Mendelson </p>
+                                <p>9.7 In the event that any term, condition or provision of this Agreement is held to be a violation of any applicable law or statute or regulation, the same shall be deemed to be deleted from this Agreement and shall be of no force and effect and this Agreement shall remain in full force and effect as if such term, condition or provision had not originally been contained in these Terms of Business. </p>
+                                <p>9.8 To be effective (and unless the court orders otherwise), any variation of or supplement to this Agreement must be made in writing (but need not be contained in this document). </p>
+                                <p>9.9 You expressly approve the incurring of the Success Fee in full. Similarly, all expenses incurred under the Damages Based Agreement are incurred with Your express and/ or implied consent. It has been explained to You that this means that any (if possible) assessment of the Success Fee will proceed on the indemnity basis and on the assumption that the amount of the Success Fee and/or expenses are reasonable in amount, pursuant to Civil Procedure Rules 46.9(3). </p>
+                                <p>9.10 These Terms of Business do not require an actual signature such may be implied from correspondence. </p>
+                                <p>9.11 This Agreement, the benefits and obligations under these Terms of </p>
+                            </td>
+                            <td width="50%">9.12 We may, at any time, modify these Terms of Business and our Privacy Policy and we will provide you with notice of the same</p>
+                                <p>We are happy to give you further information about the fee payable in your particular case if you request it. </p>
+                                <p>14.2 We may also keep your information for a reasonable period in order to contact you about our and third-party services but will do so by your preferred method, and you may decide at any time that you no longer wish to be contacted. If you give us information about another individual for business purposes, you do so on the basis that the individual has agreed, and has consented to the processing of his or her personal data including sensitive personal data</p>
+                                
+                                <strong>10. Anti-Money Laundering Requirements</strong>
+                                <p>10.1 Under the Money Laundering Regulations 2007 (MLR) and the Proceeds of Crime Act 2002 (POC) all law firm employees and Partners are required to report any knowledge or suspicion of money laundering or client involvement in the proceeds of crime to the National Crime Agency (NCA). Proceeds of crime has no lower limit and could mean cash income you have earned which has not been disclosed to the Inland Revenue, or the welfare benefits agency. </p>
+                                <p>10.2 With regard to MLR, unless prior written agreement has been obtained, our policy is not to accept cash payments in excess of £1500. If you ignore this policy by depositing larger sums of cash, we </p>
+                                <p>an off-site location for archiving, we do ask you to allow us 7 to 14 days to comply with your file at any time, then we are entitled to charge you £25.00 plus VAT. </p>
+                                <p>10.3 Where we have to pay money to you, it will be paid by cheque or bank transfer. </p>
+                                <p>10.4 We are required to conduct certain anti-money laundering checks to comply with our regulatory obligations which may include a PEP and sanctions check and a soft credit search.</p>
+                                
+                                <strong>11. Client Care and Complaint Handling </strong>
+                                <p>11.1 We are committed to providing high quality legal advice and client care. If you are unhappy about any aspect of service you have received, please contact Steven Mendelson. If you need to speak to anyone else you can contact the partner and complaints handler at sjm@mendelsons.co.uk </p>
+                                <p>11.2 We are subject to a professional Code of Conduct. A copy of that Code can be obtained from the Solicitors Regulation Authority or via their website (currently - <a href="http://www.sra.org.uk/consumers/consumers">http://www.sra.org.uk/consumers/consumers</a>)</p>
+                                <p>11.3 Our complaints procedure is available by email or post upon request. We have eight weeks to consider your complaint. If we have not resolved it within this time, you may complain to the LeO. If you are not satisfied with our handling of your complaint, you can contact the LeO 0300 5550333, enquiries@legalombudsman.org.uk, PO Box 15870, Birmingham B30 9EB, or at <a href="http://www.legalombudsman.org.uk">http://www.legalombudsman.org.uk</a>. The Legal Ombudsman investigates complaints about service issues with lawyers. The Legal Ombudsman expects complaints to be made to them within one year of the date of the act or omission about which you are concerned or within one year of you realising there was a concern. You must also refer your concerns to the Legal Ombudsman within six months of your final response to you. </p>
+                                
+                                <strong>12. Data Protection</strong>
+                                <p>12.1 In accordance with the General Data Protection Regulation 2018, we may use (and you consent to the use of) your personal information together with other information: To provide legal services, marketing, administration and training and for sharing with third parties (including funders, related companies, associates and services providers we may from time to time engage). Some of these entities may be based outside of England and Wales. Any providers we use are bound by confidentiality agreements to protect your information. </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <table class="terms-table-preview">
+                    <tbody>
+                        <tr>
+                            <td width="50%"><strong>13. E-Signature Storage and Reuse</strong>
+                                <p>13.1 You consent to us storing the e-signature provided by you in signing your Damages Based Agreement and/or Letter of Authority and it's reuse as allowed by law in any future document (including but not limited to any relevant authorities or applications) as and when needed to investigate and/or advance any claim(s) against financial provider(s)/lender(s) identified as a potential as a defendant. </p>
+                                
+                                <strong>14. Client Care Standards</strong>
+                                <p>14.1 We operate a system throughout our offices of insisting our staff meet certain standards regarding client care. As part of our quality control procedures, files are reviewed periodically by approved professional bodies and by signing this Agreement you are confirming your consent to such reviews. </p>
+                                
+                                <strong>15. Fee Sharing and Introduction</strong>
+                                <p>15.1 If you were introduced to us by a third party, we may have entered into arrangements with that third party to pay them a referral fee. Different arrangements exist with different introducers, however, the maximum we pay the third party is 50% of the fees you are liable to pay us. This fee does not have any additional effect to you, and we remain independent solicitors with a duty to you alone. </p>
+                                
+                                <strong>16. Retention of File </strong>
+                                <p>15.1 Upon conclusion, we provide you with written notification of how long we shall retain the file of papers and during that period you are free </p>
+                                
+                                <strong>17. Communication</strong>
+                                <p>17.1 You agree that we may correspond with you by email and that we may send you our final invoice by this method. You acknowledge that that electronic communication carries with it the possibility of inadvertent misdirection, interception, or non-delivery of confidential material. Please let us know in writing if you do not want to receive any correspondence from us on your matter by email.</p>
+                                <p>to request retrieval of the file at any time although as we use.</p>
+                                
+                                <strong>18. Confidentiality </strong>
+                                <p>18.1 We are under a strict professional duty of confidentiality to you. The only exceptions to this are where you authorise us to disclose information, where we are required to make a disclosure under applicable regulations /legislation or where we are otherwise required to do so by law. You also agree that we have authority to disclose your file to the SRA plus introducers and referrers of business, if it is necessary, to progress matters and is in your best interests.</p>
+                            </td>
+                            <td width="50%"><strong>19. Governing Law and Jurisdiction </strong>
+                                <p>19.1 These Terms of Business and any dispute or claim arising out of or in connection with it or its subject matter shall be governed by and construed in accordance with the laws of England and Wales. The Courts of England and Wales shall have exclusive jurisdiction to settle any dispute or claim that arises out of or in connection with this Agreement or its subject matter.</p>
+                                
+                                <strong>20. Third Party Referrals </strong>
+                                <p>20.1 If you have been introduced to us by another company, the introduction is regulated by the SRA's Code of Conduct 2011 (full details can be found on the SRA website (<a href="http://www.sra.org.uk">www.sra.org.uk</a>). If you have been referred to us, you are free to instruct a solicitor of your choice before we start doing work on your behalf. Any advice that we give you is independent of the company who referred you and you are free to raise questions about any aspect of the service that we provide. We are operating independently of any referrer and act entirely in your best interests. By signing our agreement, you consent to any information provided to us in relation to the claim from yourself or a third party being passed to the referrer. If your claim has been referred to us by a referrer, we may pay them a fixed fee. You are not responsible for this payment.</p>
+                                <p>Where your claim has been introduced to us by an introducer/referrer, by signing this agreement, you agree that we have your authority to disclose to them details of the progression and outcome of your claim. It may be necessary for them to contact you to help the claim progress to settlement and/or conclude the work on your file following settlement.</p>
+                                
+                                <strong>21. Your Rights</strong>
+                                <p>21.1 You do not need to use a firm of solicitors to make a claim against your financial provider/Insurer, you can do this yourself for free and if not successful, you can refer it to the Financial Ombudsman Service or Financial Services Compensation Scheme if it falls under their remit. Your continuing instructions constitute acceptance of these Terms and Conditions of Business. </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="dba-preview-section">
+                <h2>Lender Letter of Authority</h2>
+                
+                <h3>Policy Holder Details</h3>
+                <table class="fee-table-preview">
+                    <tbody>
+                        <tr>
+                            <td><strong>Name: </strong><strong><span id="clientNameDisplay2">[Clients Name]</span></strong>
+                                <p><strong>Date of Birth: </strong><span id="clientDOBDisplay">[DOB]</span></p>
+                                <p><strong>Previous Name: </strong><span class="client-placeholder">[Previous Name if applicable]</span></p>
+                            </td>
+                            <td></td>
+                            <td><strong>Current Address:</strong>
+                                <p><span id="clientAddressDisplay">[Address]</span></p>
+                                <p><strong>Previous Addresses:</strong></p>
+                                <p><span class="client-placeholder">[Previous Address if applicable]</span></p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p>In respect of</p>
+                <p>This Letter of Authority is directed to _________________________________ (including their agents and distributors) which I have told Mendelsons Limited ("ML") I had or may have had a financial product with ("you").</p>
+                
+                <p>I authorise and instruct ML of 52 Bury New Road, Prestwich, Manchester, M25 0JU, to act on my behalf, in my name and as my sole representative to: </p>
+                
+                <ul>
+                    <li>Present, manage, and pursue any claim/complaint I may have against you (per DISP 2.7.2 R) and accept or reject any compensation, damages, or refund payment you offer as a settlement or compromise and, where appropriate, refer any complaint to the Financial Ombudsman Service. </li>
+                </ul>
+                
+                <ul>
+                    <li>Seek, access, and exchange any data regarding products, policies, contracts, credit agreements, and accounts I have or had with you (per Art. 15 GDPR). I authorise you to send ML any such data you hold, and I am aware that such data contains personal information. </li>
+                </ul>
+                
+                <p>I am aware of and understand the extent and level of data and documents that you might provide to ML being: </p>
+                
+                <ol>
+                    <li>Copies of the credit agreement(s) </li>
+                    <li>Copies of all additional information associated with the credit agreement(s) </li>
+                    <li>Copies of all documents that provide the following details: </li>
+                    <li>Statements of accounts relating to the agreement(s). </li>
+                    <li>Evidence of how and what affordability checks were completed' </li>
+                    <li>Details of any commission payment(s) made in connection with the agreement(s), including the details of the parties to whom you made such payments to'</li>
+                    <li>Details of the commission payment structure in place between you and the dealer at the time the agreement(s) were entered into. </li>
+                    <li>Disclosure of the lowest interest rate you were prepared to offer me at the time of the agreement(s). </li>
+                    <li>Copies of all other documents relating to products or policies sold ancillary to my credit agreement(s). </li>
+                </ol>
+                
+                <p>Please send the requested data electronically to claims@mendelsons.co.uk within one calendar month of this request pursuant to Art. 12 GDPR.</p>
+                
+                <p>I acknowledge that this authority and instruction will remain in force until revoked. This authority and instruction will be revoked when you receive notice in writing from me or ML that the authority and instruction is revoked. </p>
+                
+                <p>I have a legally binding contract with ML and ask that you contact ML whenever you need to send me information or contact me regarding any matter or action taken under this authority and instruction. You may rely on information provided by ML as having been provided with my authority and instruction and as being true and correct. </p>
+                
+                <p>I understand that you may provide copies of this authority to your agents or distributors to facilitate the transfer of data or information or to assist in any investigation. I authorise and instruct ML to receive any refund offer or compensation awarded or agreed upon on my behalf. You should send any refund payment to ML, who will then deduct their fees.</p>
+                
+                <div class="signature-table-responsive">
+                    <table class="fee-table-preview signature-table">
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="signature-info">
+                                        <div class="signature-row">
+                                            <strong>Print Name:</strong>
+                                            <strong><span id="clientNameDisplay3">[Clients Name]</span></strong>
+                                        </div>
+                                        <div class="signature-row">
+                                            <strong>Date: </strong>
+                                            <span id="letterDateDisplay">[Today's Date]</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="signature-cell">
+                                    <div class="signature-label"><strong>Signature</strong></div>
+                                    <div class="signature-display" id="signatureDisplay2"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Company Information -->
+        <div class="company-info">
+            <p style="font-size: 0.7rem; color: #666; text-align: left; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e9ecef; line-height: 1.4;">
+                <strong>Mendelsons Limited</strong> Company No: 5617175 registered in England & Wales.<br>
+                Registered Office: 52 Bury New Road, Prestwich, Manchester M25 0JU.<br>
+                Authorised and regulated by the Solicitors Regulation Authority (SRA) of England & Wales with SRA No: 8008222.<br>
+                A list of directors is available at Companies House.
+            </p>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn-primary" onclick="submitDBA()" id="submitDBAButton" disabled>
+                <i class="fas fa-check"></i> Submit Agreement
+            </button>
+            <button class="btn-secondary" onclick="printDBA()">
+                <i class="fas fa-print"></i> Print Agreement
+            </button>
+            <button class="btn-secondary" onclick="closeDBAPreview()">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="resources/js/accepted-claims.js"></script>
+    
+    <script>
+        // Postcode Lookup API Configuration
+        const POSTCODE_API_CONFIG = {
+            baseUrl: 'https://api.ideal-postcodes.co.uk/v1/postcodes',
+            apiKey: 'ak_mdhomd74ZphdKZtZMlDKx7L49lWUD'
+        };
+        
+        // Form dynamic functionality
+        let addressCounter = 1;
+        
+        // Last name change functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const lastNameRadios = document.querySelectorAll('input[name="last_name_changed"]');
+            const previousLastNameGroup = document.getElementById('previousLastNameGroup');
+            
+            lastNameRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'yes') {
+                        previousLastNameGroup.style.display = 'block';
+                    } else {
+                        previousLastNameGroup.style.display = 'none';
+                        document.getElementById('previous_last_name').value = '';
+                    }
+                });
+            });
+            
+            // Previous addresses functionality
+            const previousAddressesRadios = document.querySelectorAll('input[name="has_previous_addresses"]');
+            const previousAddressesContainer = document.getElementById('previousAddressesContainer');
+            
+            previousAddressesRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'yes') {
+                        previousAddressesContainer.style.display = 'block';
+                    } else {
+                        previousAddressesContainer.style.display = 'none';
+                        // Clear all previous address fields
+                        const addressSections = previousAddressesContainer.querySelectorAll('.previous-address-section');
+                        addressSections.forEach((section, index) => {
+                            if (index > 0) { // Keep the first one, remove others
+                                section.remove();
+                            } else {
+                                // Clear the first section
+                                const inputs = section.querySelectorAll('input');
+                                inputs.forEach(input => input.value = '');
+                                inputs[inputs.length - 1].value = 'United Kingdom'; // Reset country
+                            }
+                        });
+                        addressCounter = 1;
+                    }
+                });
+            });
+        });
+        
+        // Add previous address functionality
+        function addPreviousAddress() {
+            addressCounter++;
+            const container = document.getElementById('previousAddressesContainer');
+            const addButton = container.querySelector('.btn-add-address');
+            
+            const newAddressSection = document.createElement('div');
+            newAddressSection.className = 'previous-address-section';
+            newAddressSection.innerHTML = `
+                <h4 class="previous-address-title">Previous Address ${addressCounter}</h4>
+                <button type="button" class="btn-remove-address" onclick="removePreviousAddress(this)">
+                    <i class="fas fa-trash"></i> Remove Address
+                </button>
+                <div class="form-group">
+                    <label class="form-label" for="prev_postcode_${addressCounter}">Postal Code</label>
+                    <div class="postcode-lookup-container">
+                        <input class="form-control" type="text" id="prev_postcode_${addressCounter}" name="prev_postcode_${addressCounter}" placeholder="Enter postcode to lookup addresses">
+                        <button type="button" class="btn-lookup" onclick="lookupPostcode('previous', ${addressCounter})">
+                            <i class="fas fa-search"></i> Lookup
+                        </button>
+                    </div>
+                    <div id="prevPostcodeLoading_${addressCounter}" class="postcode-loading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Looking up addresses...
+                    </div>
+                    <div id="prevPostcodeError_${addressCounter}" class="postcode-error" style="display: none;"></div>
+                </div>
+                
+                <div class="form-group" id="prevAddressSelectionGroup_${addressCounter}" style="display: none;">
+                    <label class="form-label" for="prevAddressSelect_${addressCounter}">Select Address</label>
+                    <select class="form-control" id="prevAddressSelect_${addressCounter}" name="prevAddressSelect_${addressCounter}">
+                        <option value="">Select an address from the list...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prev_address1_${addressCounter}">Street</label>
+                    <input class="form-control" type="text" id="prev_address1_${addressCounter}" name="prev_address1_${addressCounter}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prev_city_${addressCounter}">City</label>
+                    <input class="form-control" type="text" id="prev_city_${addressCounter}" name="prev_city_${addressCounter}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prev_state_${addressCounter}">State/Province</label>
+                    <input class="form-control" type="text" id="prev_state_${addressCounter}" name="prev_state_${addressCounter}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prev_country_${addressCounter}">Country</label>
+                    <input class="form-control" type="text" id="prev_country_${addressCounter}" name="prev_country_${addressCounter}" value="United Kingdom">
+                </div>
+            `;
+            
+            container.insertBefore(newAddressSection, addButton.parentElement);
+        }
+        
+        // Remove previous address functionality
+        function removePreviousAddress(button) {
+            const addressSection = button.closest('.previous-address-section');
+            addressSection.remove();
+            
+            // Renumber remaining addresses
+            const addressSections = document.querySelectorAll('.previous-address-section');
+            addressSections.forEach((section, index) => {
+                const title = section.querySelector('.previous-address-title');
+                title.textContent = `Previous Address ${index + 1}`;
+            });
+            addressCounter = addressSections.length;
+        }
+        
+        // Postcode Lookup Functions
+        async function lookupPostcode(type, index = null) {
+            const postcodeId = type === 'current' ? 'postcode' : `prev_postcode_${index}`;
+            const postcode = document.getElementById(postcodeId).value.trim();
+            
+            if (!postcode) {
+                showPostcodeError(type, index, 'Please enter a postcode');
+                return;
+            }
+            
+            // Show loading state
+            showPostcodeLoading(type, index, true);
+            hidePostcodeError(type, index);
+            
+            try {
+                const response = await fetch(`${POSTCODE_API_CONFIG.baseUrl}/${encodeURIComponent(postcode)}?api_key=${POSTCODE_API_CONFIG.apiKey}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Success - populate address dropdown
+                    populateAddressDropdown(type, index, data.result);
+                } else if (response.status === 404) {
+                    // Postcode not found - show suggestions
+                    showPostcodeSuggestions(type, index, data.suggestions || []);
+                } else {
+                    // Other error
+                    showPostcodeError(type, index, data.message || 'An error occurred while looking up the postcode');
+                }
+            } catch (error) {
+                console.error('Postcode lookup error:', error);
+                showPostcodeError(type, index, 'Network error. Please try again.');
+            } finally {
+                showPostcodeLoading(type, index, false);
+            }
+        }
+        
+        function populateAddressDropdown(type, index, addresses) {
+            const selectId = type === 'current' ? 'addressSelect' : `prevAddressSelect_${index}`;
+            const select = document.getElementById(selectId);
+            const groupId = type === 'current' ? 'addressSelectionGroup' : `prevAddressSelectionGroup_${index}`;
+            const group = document.getElementById(groupId);
+            
+            // Clear existing options
+            select.innerHTML = '<option value="">Select an address from the list...</option>';
+            
+            // Add address options
+            addresses.forEach((address, idx) => {
+                const option = document.createElement('option');
+                option.value = idx;
+                option.textContent = formatAddress(address);
+                select.appendChild(option);
+            });
+            
+            // Show the dropdown
+            group.style.display = 'block';
+            
+            // Add change event listener
+            select.onchange = function() {
+                if (this.value !== '') {
+                    const selectedAddress = addresses[parseInt(this.value)];
+                    fillAddressFields(type, index, selectedAddress);
+                }
+            };
+        }
+        
+        function formatAddress(address) {
+            const parts = [];
+            if (address.line_1) parts.push(address.line_1);
+            if (address.line_2) parts.push(address.line_2);
+            if (address.line_3) parts.push(address.line_3);
+            if (address.town_or_city) parts.push(address.town_or_city);
+            if (address.county) parts.push(address.county);
+            return parts.join(', ');
+        }
+        
+        function fillAddressFields(type, index, address) {
+            if (type === 'current') {
+                // Fill current address fields
+                if (address.line_1) document.getElementById('address1').value = address.line_1;
+                if (address.line_2) document.getElementById('address2').value = address.line_2;
+                if (address.town_or_city) document.getElementById('town').value = address.town_or_city;
+                if (address.county) document.getElementById('county').value = address.county;
+            } else {
+                // Fill previous address fields
+                if (address.line_1) document.getElementById(`prev_address1_${index}`).value = address.line_1;
+                if (address.town_or_city) document.getElementById(`prev_city_${index}`).value = address.town_or_city;
+                if (address.county) document.getElementById(`prev_state_${index}`).value = address.county;
+                if (address.country) document.getElementById(`prev_country_${index}`).value = address.country;
+            }
+        }
+        
+        function showPostcodeSuggestions(type, index, suggestions) {
+            const errorId = type === 'current' ? 'postcodeError' : `prevPostcodeError_${index}`;
+            const errorDiv = document.getElementById(errorId);
+            
+            let html = '<strong>Postcode not found.</strong>';
+            if (suggestions.length > 0) {
+                html += '<div class="postcode-suggestions"><p>Did you mean:</p><ul>';
+                suggestions.forEach(suggestion => {
+                    html += `<li onclick="usePostcodeSuggestion('${suggestion}', '${type}', ${index})">${suggestion}</li>`;
+                });
+                html += '</ul></div>';
+            }
+            
+            errorDiv.innerHTML = html;
+            errorDiv.style.display = 'block';
+        }
+        
+        function usePostcodeSuggestion(postcode, type, index) {
+            const postcodeId = type === 'current' ? 'postcode' : `prev_postcode_${index}`;
+            document.getElementById(postcodeId).value = postcode;
+            hidePostcodeError(type, index);
+            lookupPostcode(type, index);
+        }
+        
+        function showPostcodeLoading(type, index, show) {
+            const loadingId = type === 'current' ? 'postcodeLoading' : `prevPostcodeLoading_${index}`;
+            const loadingDiv = document.getElementById(loadingId);
+            loadingDiv.style.display = show ? 'block' : 'none';
+        }
+        
+        function showPostcodeError(type, index, message) {
+            const errorId = type === 'current' ? 'postcodeError' : `prevPostcodeError_${index}`;
+            const errorDiv = document.getElementById(errorId);
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        function hidePostcodeError(type, index) {
+            const errorId = type === 'current' ? 'postcodeError' : `prevPostcodeError_${index}`;
+            const errorDiv = document.getElementById(errorId);
+            errorDiv.style.display = 'none';
+        }
+        
+        // Signature canvas functionality
+        let canvas, ctx, isDrawing = false;
+        let signatureData = null;
+        
+        // Initialize signature canvas
+        function initSignatureCanvas() {
+            canvas = document.getElementById('signatureCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas style
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Clear any existing event listeners
+            canvas.removeEventListener('mousedown', startDrawing);
+            canvas.removeEventListener('mousemove', draw);
+            canvas.removeEventListener('mouseup', stopDrawing);
+            canvas.removeEventListener('mouseout', stopDrawing);
+            canvas.removeEventListener('touchstart', handleTouch);
+            canvas.removeEventListener('touchmove', handleTouch);
+            canvas.removeEventListener('touchend', stopDrawing);
+            
+            // Mouse events for desktop
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouch, { passive: false });
+            canvas.addEventListener('touchmove', handleTouch, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+            
+            // Prevent scrolling when drawing on mobile
+            canvas.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+            }, { passive: false });
+            
+            canvas.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+            }, { passive: false });
+        }
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (touch.clientX - rect.left) * scaleX;
+            const y = (touch.clientY - rect.top) * scaleY;
+            
+            if (e.type === 'touchstart') {
+                isDrawing = true;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            } else if (e.type === 'touchmove') {
+                if (isDrawing) {
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                }
+            } else if (e.type === 'touchend') {
+                isDrawing = false;
+            }
+        }
+        
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signatureData = null;
+            document.getElementById('signatureStatus').innerHTML = '';
+            document.getElementById('submitDBAButton').disabled = true;
+            
+            // Clear all signature display fields
+            const signatureDisplays = [
+                document.getElementById('signatureDisplay1'),
+                document.getElementById('signatureDisplay2')
+            ];
+            
+            signatureDisplays.forEach(display => {
+                if (display) {
+                    display.innerHTML = '';
+                }
+            });
+        }
+        
+        function saveSignature() {
+            if (ctx.getImageData(0, 0, canvas.width, canvas.height).data.some(channel => channel !== 0)) {
+                signatureData = canvas.toDataURL();
+                document.getElementById('signatureStatus').innerHTML = '<span style="color: #28a745;"><i class="fas fa-check-circle"></i> Signature saved successfully!</span>';
+                document.getElementById('submitDBAButton').disabled = false;
+                
+                // Populate signature across all signature fields
+                populateSignatureFields(signatureData);
+            } else {
+                document.getElementById('signatureStatus').innerHTML = '<span style="color: #dc3545;"><i class="fas fa-exclamation-circle"></i> Please provide a signature first.</span>';
+            }
+        }
+        
+        function populateSignatureFields(signatureDataUrl) {
+            // Get all signature display elements (main DBA and Lender Letter of Authority)
+            const signatureDisplays = [
+                document.getElementById('signatureDisplay1'),
+                document.getElementById('signatureDisplay2')
+            ];
+            
+            signatureDisplays.forEach(display => {
+                if (display) {
+                    // Clear existing content
+                    display.innerHTML = '';
+                    
+                    // Create and add signature image
+                    const signatureImg = document.createElement('img');
+                    signatureImg.src = signatureDataUrl;
+                    signatureImg.alt = 'Client Signature';
+                    signatureImg.style.maxWidth = '100%';
+                    signatureImg.style.maxHeight = '100%';
+                    
+                    display.appendChild(signatureImg);
+                }
+            });
+        }
+        
+        // Form submission handler
+        document.querySelector('.application-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect form data
+            const formData = new FormData(this);
+            const clientData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                clientData[key] = value;
+            }
+            
+            // Display client information
+            displayClientInfo(clientData);
+            
+            // Show DBA preview
+            document.getElementById('dbaPreviewContainer').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            // Initialize signature canvas with responsive sizing
+            setTimeout(function() {
+                initSignatureCanvas();
+                
+                // Set initial canvas size based on screen width
+                if (window.innerWidth <= 480) {
+                    canvas.width = Math.min(350, 300);
+                    canvas.height = 100;
+                } else if (window.innerWidth <= 768) {
+                    canvas.width = Math.min(400, 350);
+                    canvas.height = 120;
+                } else if (window.innerWidth <= 1024) {
+                    canvas.width = Math.min(450, 400);
+                    canvas.height = 150;
+                } else {
+                    canvas.width = 500;
+                    canvas.height = 200;
+                }
+                
+                // Reinitialize after setting size
+                initSignatureCanvas();
+            }, 100);
+        });
+        
+        function displayClientInfo(clientData) {
+            const displayDiv = document.getElementById('clientInfoDisplay');
+            const clientName = `${clientData.title} ${clientData.first_name} ${clientData.surname}`;
+            const clientAddress = `${clientData.address1}, ${clientData.town}, ${clientData.county} ${clientData.postcode}`;
+            const agreementDate = new Date().toLocaleDateString('en-GB');
+            const referenceNumber = `REF-${Date.now()}`;
+            
+            // Build previous name info
+            let previousNameInfo = '';
+            if (clientData.last_name_changed === 'yes' && clientData.previous_last_name) {
+                previousNameInfo = `<p><strong>Previous Last Name:</strong> ${clientData.previous_last_name}</p>`;
+            }
+            
+            // Build previous addresses info
+            let previousAddressesInfo = '';
+            if (clientData.has_previous_addresses === 'yes') {
+                const addressSections = document.querySelectorAll('.previous-address-section');
+                if (addressSections.length > 0) {
+                    previousAddressesInfo = '<p><strong>Previous Addresses:</strong></p>';
+                    addressSections.forEach((section, index) => {
+                        const street = section.querySelector(`input[name="prev_address1_${index + 1}"]`)?.value || '';
+                        const city = section.querySelector(`input[name="prev_city_${index + 1}"]`)?.value || '';
+                        const state = section.querySelector(`input[name="prev_state_${index + 1}"]`)?.value || '';
+                        const postcode = section.querySelector(`input[name="prev_postcode_${index + 1}"]`)?.value || '';
+                        const country = section.querySelector(`input[name="prev_country_${index + 1}"]`)?.value || '';
+                        
+                        if (street || city || state || postcode) {
+                            const address = [street, city, state, postcode, country].filter(Boolean).join(', ');
+                            previousAddressesInfo += `<p style="margin-left: 20px;">• ${address}</p>`;
+                        }
+                    });
+                }
+            }
+            
+            displayDiv.innerHTML = `
+                <p><strong>Name:</strong> ${clientName}</p>
+                ${previousNameInfo}
+                <p><strong>Email:</strong> ${clientData.email}</p>
+                <p><strong>Mobile:</strong> ${clientData.mobile}</p>
+                <p><strong>Date of Birth:</strong> ${clientData.dob}</p>
+                <p><strong>Current Address:</strong> ${clientAddress}</p>
+                ${previousAddressesInfo}
+                <p><strong>Agreement Date:</strong> ${agreementDate}</p>
+            `;
+            
+            // Update client name in the DBA content
+            document.getElementById('clientNameDisplay').textContent = clientName;
+            
+            // Update client information in the Letter of Authority
+            document.getElementById('clientNameDisplay2').textContent = clientName;
+            document.getElementById('clientNameDisplay3').textContent = clientName;
+            document.getElementById('clientDOBDisplay').textContent = clientData.dob;
+            document.getElementById('clientAddressDisplay').textContent = clientAddress;
+            
+            // Update previous name if provided
+            if (clientData.last_name_changed === 'yes' && clientData.previous_last_name) {
+                const previousNameElement = document.querySelector('.client-placeholder');
+                if (previousNameElement) {
+                    previousNameElement.textContent = clientData.previous_last_name;
+                }
+            }
+            
+            // Update previous addresses if provided
+            if (clientData.has_previous_addresses === 'yes') {
+                const addressSections = document.querySelectorAll('.previous-address-section');
+                if (addressSections.length > 0) {
+                    let previousAddressesText = '';
+                    addressSections.forEach((section, index) => {
+                        const street = section.querySelector(`input[name="prev_address1_${index + 1}"]`)?.value || '';
+                        const city = section.querySelector(`input[name="prev_city_${index + 1}"]`)?.value || '';
+                        const state = section.querySelector(`input[name="prev_state_${index + 1}"]`)?.value || '';
+                        const postcode = section.querySelector(`input[name="prev_postcode_${index + 1}"]`)?.value || '';
+                        const country = section.querySelector(`input[name="prev_country_${index + 1}"]`)?.value || '';
+                        
+                        if (street || city || state || postcode) {
+                            const address = [street, city, state, postcode, country].filter(Boolean).join(', ');
+                            previousAddressesText += `${address}\n`;
+                        }
+                    });
+                    
+                    if (previousAddressesText) {
+                        const previousAddressElement = document.querySelector('.client-placeholder:last-of-type');
+                        if (previousAddressElement) {
+                            previousAddressElement.textContent = previousAddressesText.trim();
+                        }
+                    }
+                }
+            }
+            
+            // Update signature section
+            document.getElementById('clientNameDisplay4').textContent = clientName;
+            document.getElementById('agreementDateDisplay').textContent = agreementDate;
+            document.getElementById('clientDateDisplay').textContent = agreementDate;
+            
+            // Update cancellation notice
+            document.getElementById('clientNameDisplay5').textContent = clientName;
+            document.getElementById('referenceNumberDisplay').textContent = referenceNumber;
+            document.getElementById('referenceNumberDisplay2').textContent = referenceNumber;
+            document.getElementById('cancellationDateDisplay').textContent = agreementDate;
+            
+            // Update Lender Letter of Authority date
+            document.getElementById('letterDateDisplay').textContent = agreementDate;
+        }
+        
+        function closeDBAPreview() {
+            document.getElementById('dbaPreviewContainer').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            clearSignature();
+            
+            // Clear postcode lookup states
+            clearPostcodeLookupStates();
+        }
+        
+        function clearPostcodeLookupStates() {
+            // Clear current address lookup
+            document.getElementById('addressSelectionGroup').style.display = 'none';
+            document.getElementById('postcodeLoading').style.display = 'none';
+            document.getElementById('postcodeError').style.display = 'none';
+            
+            // Clear all previous address lookups
+            const addressSections = document.querySelectorAll('.previous-address-section');
+            addressSections.forEach((section, index) => {
+                const loadingId = `prevPostcodeLoading_${index + 1}`;
+                const errorId = `prevPostcodeError_${index + 1}`;
+                const groupId = `prevAddressSelectionGroup_${index + 1}`;
+                
+                const loadingDiv = document.getElementById(loadingId);
+                const errorDiv = document.getElementById(errorId);
+                const groupDiv = document.getElementById(groupId);
+                
+                if (loadingDiv) loadingDiv.style.display = 'none';
+                if (errorDiv) errorDiv.style.display = 'none';
+                if (groupDiv) groupDiv.style.display = 'none';
+            });
+        }
+        
+        function submitDBA() {
+            if (!signatureData) {
+                alert('Please provide a signature before submitting.');
+                return;
+            }
+            
+            // Here you would typically send the data to your server
+            alert('Thank you! Your Damages Based Agreement has been submitted successfully. We will contact you shortly to proceed with your claim.');
+            
+            // Close the preview and reset the form
+            closeDBAPreview();
+            document.querySelector('.application-form').reset();
+        }
+        
+        function printDBA() {
+            // Check if signature is provided
+            if (!signatureData) {
+                alert('Please provide a signature before printing.');
+                return;
+            }
+            
+            // Ensure signature is populated in all fields before printing
+            populateSignatureFields(signatureData);
+            
+            // Print the document
+            window.print();
+        }
+        
+        // Handle window resize for canvas
+        window.addEventListener('resize', function() {
+            if (canvas) {
+                // Get current canvas size based on screen width
+                const container = canvas.parentElement;
+                const containerWidth = container.offsetWidth - 40; // Account for padding
+                
+                // Set responsive canvas size
+                if (window.innerWidth <= 480) {
+                    canvas.width = Math.min(containerWidth, 300);
+                    canvas.height = 100;
+                } else if (window.innerWidth <= 768) {
+                    canvas.width = Math.min(containerWidth, 350);
+                    canvas.height = 120;
+                } else if (window.innerWidth <= 1024) {
+                    canvas.width = Math.min(containerWidth, 400);
+                    canvas.height = 150;
+                } else {
+                    canvas.width = 500;
+                    canvas.height = 200;
+                }
+                
+                // Reinitialize canvas with proper scaling
+                initSignatureCanvas();
+                
+                // Restore signature if it exists
+                if (signatureData) {
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    };
+                    img.src = signatureData;
+                }
+            }
+        });
+
+        // Form submission handler for Mendelsons API integration
+        document.getElementById('applicationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading state
+            const submitBtn = this.querySelector('.submit-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Collect form data
+                const formData = new FormData(this);
+                const clientData = {
+                    firstName: formData.get('first_name'),
+                    lastName: formData.get('surname'),
+                    email: formData.get('email'),
+                    mobile: formData.get('mobile'),
+                    dateOfBirth: formData.get('dob'),
+                    address1: formData.get('address1') || formData.get('address'),
+                    town: formData.get('town') || formData.get('city'),
+                    county: formData.get('county'),
+                    postcode: formData.get('postcode'),
+                    title: formData.get('title'),
+                    previousLastName: formData.get('previous_last_name'),
+                    madeClaim: formData.get('made_claim'),
+                    confirmVehicle: formData.get('confirm_vehicle') === 'on'
+                };
+                
+                // Validate required fields
+                if (!clientData.firstName || !clientData.lastName || !clientData.email || !clientData.mobile || !clientData.dateOfBirth) {
+                    throw new Error('Please fill in all required fields');
+                }
+                
+                // Show DBA preview (this will collect signature)
+                showDBAPreview();
+                
+                // Wait for signature to be provided
+                await new Promise((resolve, reject) => {
+                    const checkSignature = setInterval(() => {
+                        if (signatureData) {
+                            clearInterval(checkSignature);
+                            resolve();
+                        }
+                    }, 100);
+                    
+                    // Timeout after 5 minutes
+                    setTimeout(() => {
+                        clearInterval(checkSignature);
+                        reject(new Error('Signature timeout'));
+                    }, 300000);
+                });
+                
+                // Submit to Mendelsons API
+                const result = await window.mendelsonsAPI.completeWorkflow(clientData, signatureData);
+                
+                if (result.success) {
+                    alert('Application submitted successfully! Your reference number is: ' + result.clientId);
+                    // Reset form and close preview
+                    this.reset();
+                    closeDBAPreview();
+                } else {
+                    throw new Error(result.error || 'Submission failed');
+                }
+                
+            } catch (error) {
+                console.error('Form submission error:', error);
+                alert('Error submitting application: ' + error.message);
+            } finally {
+                // Restore button state
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html> 
