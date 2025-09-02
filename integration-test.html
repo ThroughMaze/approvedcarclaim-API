@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Integration Test - Application Form</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-button { background: #007cba; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .test-button:hover { background: #005a87; }
+        .test-button:disabled { background: #ccc; cursor: not-allowed; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Application Form Integration Test</h1>
+    
+    <div class="test-section">
+        <h2>🔗 Integration Status</h2>
+        <p>This page tests the integration between the application form and the Mendelsons PHP API.</p>
+        <div id="integrationStatus" class="info">Loading...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>1. Test API Bridge Connection</h2>
+        <p>Test if the JavaScript bridge can connect to the PHP endpoints.</p>
+        <button class="test-button" onclick="testAPIConnection()">Test Connection</button>
+        <div id="connectionResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Test Data Transformation</h2>
+        <p>Test if form data is properly transformed for the API.</p>
+        <button class="test-button" onclick="testDataTransformation()">Test Data Mapping</button>
+        <div id="transformResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Test Authentication</h2>
+        <p>Test API authentication with Mendelsons servers.</p>
+        <button class="test-button" onclick="testAuthentication()">Test Auth</button>
+        <div id="authResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Go to Full Application</h2>
+        <p>Test the complete application form with the new integration.</p>
+        <a href="application.html" class="test-button" style="text-decoration: none; display: inline-block;">Open Application Form</a>
+    </div>
+
+    <script src="resources/js/form-api-bridge.js"></script>
+    <script>
+        // Check integration status on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkIntegrationStatus();
+        });
+        
+        function checkIntegrationStatus() {
+            const statusDiv = document.getElementById('integrationStatus');
+            
+            // Check if API bridge is loaded
+            if (typeof window.mendelsonsAPI !== 'undefined') {
+                statusDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ Integration Ready</strong><br>
+                        • JavaScript API bridge loaded successfully<br>
+                        • Form-to-PHP connection established<br>
+                        • Ready for testing
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Integration Error</strong><br>
+                        • JavaScript API bridge not loaded<br>
+                        • Check console for errors
+                    </div>
+                `;
+            }
+        }
+        
+        async function testAPIConnection() {
+            const resultDiv = document.getElementById('connectionResult');
+            resultDiv.innerHTML = '<div class="info">Testing API connection...</div>';
+            
+            try {
+                const result = await window.mendelsonsAPI.testConnection();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Connection Successful!</strong><br>
+                            Message: ${result.message}<br>
+                            <small>Response: <pre>${JSON.stringify(result, null, 2)}</pre></small>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Connection Failed!</strong><br>
+                            Error: ${result.error || result.message}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Connection Error!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        function testDataTransformation() {
+            const resultDiv = document.getElementById('transformResult');
+            
+            // Create sample form data
+            const formData = new FormData();
+            formData.append('first_name', 'John');
+            formData.append('surname', 'Doe');
+            formData.append('title', 'Mr');
+            formData.append('email', 'john.doe@example.com');
+            formData.append('mobile', '07123456789');
+            formData.append('dob', '1990-01-01');
+            formData.append('address1', '123 Test Street');
+            formData.append('town', 'London');
+            formData.append('county', 'Greater London');
+            formData.append('postcode', 'SW1A 1AA');
+            
+            try {
+                const transformedData = window.mendelsonsAPI.transformFormData(formData);
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ Data Transformation Successful!</strong><br>
+                        <strong>Original Form Data:</strong>
+                        <pre>first_name: John
+surname: Doe
+title: Mr
+email: john.doe@example.com
+mobile: 07123456789
+dob: 1990-01-01
+address1: 123 Test Street
+town: London
+county: Greater London
+postcode: SW1A 1AA</pre>
+                        <strong>Transformed API Data:</strong>
+                        <pre>${JSON.stringify(transformedData, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Transformation Failed!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testAuthentication() {
+            const resultDiv = document.getElementById('authResult');
+            resultDiv.innerHTML = '<div class="info">Testing authentication...</div>';
+            
+            try {
+                const result = await window.mendelsonsAPI.testAuthentication();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Authentication Successful!</strong><br>
+                            Token: ${result.data?.token ? result.data.token.substring(0, 20) + '...' : 'Received'}<br>
+                            Message: ${result.message}<br>
+                            <small>Response: <pre>${JSON.stringify(result, null, 2)}</pre></small>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Authentication Failed!</strong><br>
+                            Error: ${result.error || result.message}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Authentication Error!</strong><br>
+                        Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

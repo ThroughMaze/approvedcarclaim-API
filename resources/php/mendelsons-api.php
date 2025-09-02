@@ -26,7 +26,7 @@ class MendelsonsAPI {
         $this->qLegalURL = 'https://agentapi.q-legal.co.uk';
         $this->token = null;
         $this->username = 'naass';
-        $this->password = "s7ImN'lY65$h";
+        $this->password = 's7ImN\'lY65$h';
     }
     
     /**
@@ -37,7 +37,7 @@ class MendelsonsAPI {
      */
     public function authenticate() {
         try {
-            $url = $this->baseURL . '/api/token';
+            $url = $this->legacyURL . '/auth/customer';
             
             $data = json_encode([
                 'username' => $this->username,
@@ -53,7 +53,7 @@ class MendelsonsAPI {
             }
             
             $responseData = json_decode($response['body'], true);
-            $this->token = $responseData['token'] ?? $responseData['access_token'] ?? null;
+            $this->token = $responseData['data']['token'] ?? $responseData['data']['token'] ?? null;
             
             if (!$this->token) {
                 throw new Exception('No token received from authentication response');
@@ -69,6 +69,51 @@ class MendelsonsAPI {
     }
     
     /**
+     * Transform flat client data to nested API structure
+     * 
+     * @param array $clientData Flat client data array
+     * @return array Nested client data structure for API
+     */
+    private function transformClientData($clientData) {
+        // Convert date format if needed
+        $dateOfBirth = null;
+        if (isset($clientData['dateOfBirth'])) {
+            $dateOfBirth = date('c', strtotime($clientData['dateOfBirth'])); // ISO 8601 format
+        }
+        
+        return [
+            'clientId' => 2147483647, // Max int value as per API spec
+            'niNumber' => $clientData['niNumber'] ?? '',
+            'dateOfBirthUTCDateTime' => $dateOfBirth,
+            'secondDateOfBirthUTCDateTime' => null,
+            'nameDetails' => [
+                'title' => $clientData['title'] ?? '',
+                'firstName' => $clientData['firstName'] ?? '',
+                'lastName' => $clientData['lastName'] ?? '',
+                'previousLastName' => $clientData['previousLastName'] ?? '',
+                'salutation' => $clientData['salutation'] ?? ''
+            ],
+            'secondNameDetails' => null,
+            'communicationDetails' => [
+                'phoneHome' => !empty($clientData['phoneHome']) ? $clientData['phoneHome'] : null,
+                'phoneWork' => !empty($clientData['phoneWork']) ? $clientData['phoneWork'] : null,
+                'phoneMobile' => $clientData['mobile'] ?? $clientData['phoneMobile'] ?? '',
+                'emailAddress' => $clientData['email'] ?? $clientData['emailAddress'] ?? ''
+            ],
+            'secondCommunicationDetails' => null,
+            'address' => [
+                'line1' => $clientData['address1'] ?? $clientData['line1'] ?? '',
+                'line2' => $clientData['address2'] ?? $clientData['line2'] ?? '',
+                'city' => $clientData['town'] ?? $clientData['city'] ?? '',
+                'state' => $clientData['county'] ?? $clientData['state'] ?? '',
+                'country' => $clientData['country'] ?? 'UK',
+                'postcode' => $clientData['postcode'] ?? ''
+            ],
+            'previousAddress' => null
+        ];
+    }
+    
+    /**
      * Create new client
      * 
      * @param array $clientData Client data array
@@ -81,11 +126,15 @@ class MendelsonsAPI {
         }
         
         try {
-            $payload = array_merge($clientData, [
-                'MarketingSourceId' => 88
-            ]);
+            // Transform flat client data to nested API structure
+            $clientContactDTO = $this->transformClientData($clientData);
             
-            $url = $this->baseURL . '/ext/clients';
+            $payload = [
+                'marketingSourceId' => $clientData['MarketingSourceId'] ?? 88,
+                'clientContactDTO' => $clientContactDTO
+            ];
+            
+            $url = $this->legacyURL . '/ext/clients';
             $data = json_encode($payload);
             
             $response = $this->makeRequest('POST', $url, $data, [
@@ -130,10 +179,10 @@ class MendelsonsAPI {
                 'ipAddress' => $this->getClientIP(),
                 'fileName' => $fileName,
                 'contentType' => 'image/png',
-                'base64EncodedData' => $signatureData
+                'base64EncodedData' => str_replace('data:image/png;base64,', '', $signatureData)
             ];
             
-            $url = $this->baseURL . '/ext/clients/contact/signature-image/base-64';
+            $url = $this->legacyURL . '/ext/clients/contact/signature-image/base-64';
             $data = json_encode($payload);
             
             $response = $this->makeRequest('PUT', $url, $data, [
@@ -142,6 +191,8 @@ class MendelsonsAPI {
             ]);
             
             if (!$response['success']) {
+                var_dump($response);
+                die();
                 throw new Exception('Signature upload failed: ' . $response['http_code']);
             }
             
@@ -234,14 +285,16 @@ class MendelsonsAPI {
             
             // Step 1: Create client
             $client = $this->createClient($clientData);
-            $clientId = $client['id'] ?? $client['clientId'] ?? null;
+            $clientId = $client['data']['clientId'] ?? $client['data']['clientId'] ?? null;
             
             if (!$clientId) {
                 throw new Exception('No client ID returned from client creation');
             }
+
+            $contactId = $client['data']['firstClientContact']['contactId'] ?? $client['data']['firstClientContact']['contactId'] ?? null;
             
             // Step 2: Upload signature
-            $this->uploadSignature($clientId, $clientId, $signatureData);
+            $this->uploadSignature($clientId, $contactId, $signatureData);
             
             // Step 3: Trigger action
             $this->triggerAction($clientId);

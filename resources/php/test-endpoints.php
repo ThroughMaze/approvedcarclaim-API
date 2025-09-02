@@ -172,28 +172,4 @@ try {
     sendResponse(false, null, 'Server error occurred', $e->getMessage());
 }
 
-/**
- * Enhanced sendResponse function with clientId support
- */
-function sendResponse($success, $data = null, $message = '', $error = '', $clientId = null) {
-    $response = [
-        'success' => $success,
-        'message' => $message,
-        'timestamp' => date('Y-m-d H:i:s')
-    ];
-    
-    if ($data !== null) {
-        $response['data'] = $data;
-    }
-    
-    if ($error) {
-        $response['error'] = $error;
-    }
-    
-    if ($clientId !== null) {
-        $response['clientId'] = $clientId;
-    }
-    
-    echo json_encode($response, JSON_PRETTY_PRINT);
-    exit();
-}
+

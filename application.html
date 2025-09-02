@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="resources/css/application-styles.css">
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" href="favicon.ico">
-    <script src="resources/js/mendelsons-api.js"></script>
+    <script src="resources/js/form-api-bridge.js"></script>
  </head>
 <body>
     <div class="application-container">
@@ -101,9 +101,9 @@
                         <div id="postcodeError" class="postcode-error" style="display: none;"></div>
                     </div>
                     
-                    <div class="form-group" id="addressSelectionGroup" style="display: none;">
-                        <label class="form-label" for="addressSelect">Select Address</label>
-                        <select class="form-control" id="addressSelect" name="addressSelect">
+                    <div class="form-group" id="currentAddressSelectionGroup" style="display: none;">
+                        <label class="form-label" for="currentAddressSelect">Select Address</label>
+                        <select class="form-control" id="currentAddressSelect" name="currentAddressSelect">
                             <option value="">Select an address from the list...</option>
                         </select>
                     </div>
@@ -123,13 +123,6 @@
                     <div class="form-group">
                         <label class="form-label" for="county">County</label>
                         <input class="form-control" type="text" id="county" name="county" required>
-                    </div>
-                    
-                    <div class="form-group" id="addressSelectionGroup" style="display: none;">
-                        <label class="form-label" for="addressSelect">Select Address</label>
-                        <select class="form-control" id="addressSelect" name="addressSelect">
-                            <option value="">Select an address from the list...</option>
-                        </select>
                     </div>
                     
                     <!-- Previous Addresses Section -->
@@ -980,9 +973,9 @@
         }
         
         function populateAddressDropdown(type, index, addresses) {
-            const selectId = type === 'current' ? 'addressSelect' : `prevAddressSelect_${index}`;
+            const selectId = type === 'current' ? 'currentAddressSelect' : `prevAddressSelect_${index}`;
             const select = document.getElementById(selectId);
-            const groupId = type === 'current' ? 'addressSelectionGroup' : `prevAddressSelectionGroup_${index}`;
+            const groupId = type === 'current' ? 'currentAddressSelectionGroup' : `prevAddressSelectionGroup_${index}`;
             const group = document.getElementById(groupId);
             
             // Clear existing options
@@ -1274,15 +1267,15 @@
         
         function displayClientInfo(clientData) {
             const displayDiv = document.getElementById('clientInfoDisplay');
-            const clientName = `${clientData.title} ${clientData.first_name} ${clientData.surname}`;
+            const clientName = `${clientData.title} ${clientData.firstName} ${clientData.lastName}`;
             const clientAddress = `${clientData.address1}, ${clientData.town}, ${clientData.county} ${clientData.postcode}`;
             const agreementDate = new Date().toLocaleDateString('en-GB');
             const referenceNumber = `REF-${Date.now()}`;
             
             // Build previous name info
             let previousNameInfo = '';
-            if (clientData.last_name_changed === 'yes' && clientData.previous_last_name) {
-                previousNameInfo = `<p><strong>Previous Last Name:</strong> ${clientData.previous_last_name}</p>`;
+            if (clientData.previousLastName) {
+                previousNameInfo = `<p><strong>Previous Last Name:</strong> ${clientData.previousLastName}</p>`;
             }
             
             // Build previous addresses info
@@ -1311,7 +1304,7 @@
                 ${previousNameInfo}
                 <p><strong>Email:</strong> ${clientData.email}</p>
                 <p><strong>Mobile:</strong> ${clientData.mobile}</p>
-                <p><strong>Date of Birth:</strong> ${clientData.dob}</p>
+                <p><strong>Date of Birth:</strong> ${clientData.dateOfBirth}</p>
                 <p><strong>Current Address:</strong> ${clientAddress}</p>
                 ${previousAddressesInfo}
                 <p><strong>Agreement Date:</strong> ${agreementDate}</p>
@@ -1323,14 +1316,14 @@
             // Update client information in the Letter of Authority
             document.getElementById('clientNameDisplay2').textContent = clientName;
             document.getElementById('clientNameDisplay3').textContent = clientName;
-            document.getElementById('clientDOBDisplay').textContent = clientData.dob;
+            document.getElementById('clientDOBDisplay').textContent = clientData.dateOfBirth;
             document.getElementById('clientAddressDisplay').textContent = clientAddress;
             
             // Update previous name if provided
-            if (clientData.last_name_changed === 'yes' && clientData.previous_last_name) {
+            if (clientData.previousLastName) {
                 const previousNameElement = document.querySelector('.client-placeholder');
                 if (previousNameElement) {
-                    previousNameElement.textContent = clientData.previous_last_name;
+                    previousNameElement.textContent = clientData.previousLastName;
                 }
             }
             
@@ -1387,7 +1380,7 @@
         
         function clearPostcodeLookupStates() {
             // Clear current address lookup
-            document.getElementById('addressSelectionGroup').style.display = 'none';
+            document.getElementById('currentAddressSelectionGroup').style.display = 'none';
             document.getElementById('postcodeLoading').style.display = 'none';
             document.getElementById('postcodeError').style.display = 'none';
             
@@ -1408,18 +1401,100 @@
             });
         }
         
-        function submitDBA() {
+        async function submitDBA() {
             if (!signatureData) {
                 alert('Please provide a signature before submitting.');
                 return;
             }
             
-            // Here you would typically send the data to your server
-            alert('Thank you! Your Damages Based Agreement has been submitted successfully. We will contact you shortly to proceed with your claim.');
+            if (!window.currentClientData) {
+                alert('Error: Client data not found. Please refresh and try again.');
+                return;
+            }
             
-            // Close the preview and reset the form
-            closeDBAPreview();
-            document.querySelector('.application-form').reset();
+            // Show enhanced loading state
+            const submitBtn = document.getElementById('submitDBAButton');
+            const printBtn = document.querySelector('.btn-secondary');
+            const cancelBtn = document.querySelector('.btn-secondary:last-child');
+            const originalText = submitBtn.innerHTML;
+            
+            // Disable all buttons during submission
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting Application...';
+            submitBtn.disabled = true;
+            if (printBtn) printBtn.disabled = true;
+            if (cancelBtn) cancelBtn.disabled = true;
+            
+            // Add progress indicator
+            const progressDiv = document.createElement('div');
+            progressDiv.id = 'submission-progress';
+            progressDiv.innerHTML = `
+                <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin: 15px 0; text-align: center;">
+                    <div style="color: #6c757d; margin-bottom: 10px;">
+                        <i class="fas fa-cloud-upload-alt"></i> Processing your application...
+                    </div>
+                    <div style="font-size: 0.9em; color: #6c757d;">
+                        Please wait while we submit your details to Mendelsons Limited.
+                    </div>
+                </div>
+            `;
+            submitBtn.parentElement.appendChild(progressDiv);
+            
+            try {
+                // Submit to Mendelsons API using the PHP bridge
+                const result = await window.mendelsonsAPI.completeWorkflow(
+                    window.currentClientData, 
+                    signatureData
+                );
+                
+                if (result.success) {
+                    // Success message with client ID
+                    const clientId = result.clientId || result.data?.clientId || 'N/A';
+                    alert(`Thank you! Your application has been submitted successfully.\n\nReference Number: ${clientId}\n\nWe will contact you shortly to proceed with your claim.`);
+                    
+                    // Close the preview and reset the form
+                    closeDBAPreview();
+                    document.querySelector('.application-form').reset();
+                    window.currentClientData = null;
+                } else {
+                    throw new Error(result.error || result.message || 'Submission failed');
+                }
+                
+            } catch (error) {
+                console.error('DBA submission error:', error);
+                
+                // Show detailed error message
+                const errorMessage = error.message || 'Unknown error occurred';
+                alert(`❌ Application Submission Failed\n\n${errorMessage}\n\nPlease try again. If the problem persists, contact our support team.`);
+                
+                // Update progress indicator to show error
+                const progressDiv = document.getElementById('submission-progress');
+                if (progressDiv) {
+                    progressDiv.innerHTML = `
+                        <div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; padding: 15px; margin: 15px 0; text-align: center; color: #721c24;">
+                            <div style="margin-bottom: 10px;">
+                                <i class="fas fa-exclamation-triangle"></i> Submission Failed
+                            </div>
+                            <div style="font-size: 0.9em;">
+                                ${errorMessage}
+                            </div>
+                        </div>
+                    `;
+                }
+            } finally {
+                // Restore button states
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                if (printBtn) printBtn.disabled = false;
+                if (cancelBtn) cancelBtn.disabled = false;
+                
+                // Remove progress indicator after 5 seconds
+                setTimeout(() => {
+                    const progressDiv = document.getElementById('submission-progress');
+                    if (progressDiv) {
+                        progressDiv.remove();
+                    }
+                }, 5000);
+            }
         }
         
         function printDBA() {
@@ -1472,74 +1547,74 @@
             }
         });
 
-        // Form submission handler for Mendelsons API integration
+        // Enhanced form submission handler with PHP API integration
         document.getElementById('applicationForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
             // Show loading state
             const submitBtn = this.querySelector('.submit-btn');
             const originalText = submitBtn.textContent;
-            submitBtn.textContent = 'Submitting...';
+            submitBtn.textContent = 'Processing...';
             submitBtn.disabled = true;
             
             try {
-                // Collect form data
+                // Collect and transform form data
                 const formData = new FormData(this);
-                const clientData = {
-                    firstName: formData.get('first_name'),
-                    lastName: formData.get('surname'),
-                    email: formData.get('email'),
-                    mobile: formData.get('mobile'),
-                    dateOfBirth: formData.get('dob'),
-                    address1: formData.get('address1') || formData.get('address'),
-                    town: formData.get('town') || formData.get('city'),
-                    county: formData.get('county'),
-                    postcode: formData.get('postcode'),
-                    title: formData.get('title'),
-                    previousLastName: formData.get('previous_last_name'),
-                    madeClaim: formData.get('made_claim'),
-                    confirmVehicle: formData.get('confirm_vehicle') === 'on'
-                };
+                const clientData = window.mendelsonsAPI.transformFormData(formData);
                 
                 // Validate required fields
                 if (!clientData.firstName || !clientData.lastName || !clientData.email || !clientData.mobile || !clientData.dateOfBirth) {
                     throw new Error('Please fill in all required fields');
                 }
                 
-                // Show DBA preview (this will collect signature)
-                showDBAPreview();
-                
-                // Wait for signature to be provided
-                await new Promise((resolve, reject) => {
-                    const checkSignature = setInterval(() => {
-                        if (signatureData) {
-                            clearInterval(checkSignature);
-                            resolve();
-                        }
-                    }, 100);
-                    
-                    // Timeout after 5 minutes
-                    setTimeout(() => {
-                        clearInterval(checkSignature);
-                        reject(new Error('Signature timeout'));
-                    }, 300000);
-                });
-                
-                // Submit to Mendelsons API
-                const result = await window.mendelsonsAPI.completeWorkflow(clientData, signatureData);
-                
-                if (result.success) {
-                    alert('Application submitted successfully! Your reference number is: ' + result.clientId);
-                    // Reset form and close preview
-                    this.reset();
-                    closeDBAPreview();
-                } else {
-                    throw new Error(result.error || 'Submission failed');
+                // Validate email format
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(clientData.email)) {
+                    throw new Error('Please enter a valid email address');
                 }
                 
+                // Validate mobile format (UK mobile numbers)
+                const mobileRegex = /^(\+44|0)[0-9]{10}$/;
+                if (!mobileRegex.test(clientData.mobile.replace(/\s/g, ''))) {
+                    throw new Error('Please enter a valid UK mobile number');
+                }
+                
+                // Store client data for later use
+                window.currentClientData = clientData;
+                
+                // Display client information in DBA
+                displayClientInfo(clientData);
+                
+                // Show DBA preview for signature collection
+                document.getElementById('dbaPreviewContainer').style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                
+                // Initialize signature canvas
+                setTimeout(function() {
+                    initSignatureCanvas();
+                    
+                    // Set responsive canvas size
+                    if (window.innerWidth <= 480) {
+                        canvas.width = Math.min(350, 300);
+                        canvas.height = 100;
+                    } else if (window.innerWidth <= 768) {
+                        canvas.width = Math.min(400, 350);
+                        canvas.height = 120;
+                    } else if (window.innerWidth <= 1024) {
+                        canvas.width = Math.min(450, 400);
+                        canvas.height = 150;
+                    } else {
+                        canvas.width = 500;
+                        canvas.height = 200;
+                    }
+                    
+                    // Reinitialize after setting size
+                    initSignatureCanvas();
+                }, 100);
+                
             } catch (error) {
-                console.error('Form submission error:', error);
-                alert('Error submitting application: ' + error.message);
+                console.error('Form validation error:', error);
+                alert('Error: ' + error.message);
             } finally {
                 // Restore button state
                 submitBtn.textContent = originalText;
